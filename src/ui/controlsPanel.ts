@@ -6,8 +6,8 @@ const KEYS: [string, string][] = [
   ['K', 'Skills and gull looks'], ['L', 'Level list'], ['N', 'Play with a friend online'], ['R', 'Restart the level'], ['U', 'HUD: full / minimal / off'], ['M', 'Mute'], ['Esc or O', 'Options'],
 ];
 const TOUCH: [string, string][] = [
-  ['Left thumb', 'Floating stick: move and steer'], ['Drag right side', 'Look around'], ['FLAP', 'Tap: jump. Hold: take off and flap'], ['LOCK', 'Lock onto a target (tap again: next, then off)'], ['DIVE', 'Hold and slide to aim the dive'], ['POOP', 'Poop'], ['GRAB / DROP', 'Grab or drop (context button)'],
-  ['TOSS', 'Toss what you carry'], ['Taunt / emote (co-op)', 'Hold Taunt so people watch you instead of your partner; the face button cycles emotes'], ['Ability buttons', 'Crow call, flock call, pigeon (once earned)'], ['\u2630 menu', 'Options, levels, skills, restart'],
+  ['Left thumb', 'Floating stick: move and steer'], ['Drag right side', 'Look around'], ['FLAP', 'Tap: jump. Hold: take off and flap'], ['LOCK', 'Lock onto a target (tap again: next, then off)'], ['DIVE', 'Hold and slide to aim the dive'], ['LAND', 'Hold with a ring ahead to glide onto it and stop there (a dive still crashes)'], ['POOP', 'Poop'], ['GRAB / DROP', 'Grab or drop (context button)'],
+  ['TOSS', 'Toss what you carry'], ['Taunt / emote (co-op)', 'Hold Taunt so people watch you instead of your partner; the face button cycles emotes'], ['Ability buttons', 'Crow call, flock call, pigeon (once earned)'], ['\u2630 menu', 'Fly back to the row, options, levels, skills, restart'],
 ];
 
 /** The controls screen: keyboard, controller (from the real mapping) and touch. */

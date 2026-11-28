@@ -17,13 +17,30 @@ const open = async (page: Page, id: string) => {
 };
 const done = (l: ReturnType<typeof L>, q: string, o: string) => l((x, a) => x.quests.quests.find((m) => m.id === a![0])!.objectives.find((m) => m.id === a![1])!.done, [q, o] as never);
 
-test('stage 2.1 Steps: loads in the Senate district with its three chains', async ({ page }) => {
-  test.setTimeout(240_000);
+test('stage 2.1 The Great Downhill: six rows and the finale; the round things roll down their lanes into their targets', async ({ page }) => {
+  test.setTimeout(360_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const l = await open(page, 'a2s1');
   expect(await l((x) => x.gate)).toEqual({ arc: 2, stage: 1 });
-  expect(await l((x) => x.quests.quests.map((q) => q.id))).toEqual(['cheese', 'peel', 'hotdog']);
+  expect(await l((x) => x.quests.quests.map((q) => q.id))).toEqual(['picnic', 'downhill']);
+  // the two round things start where their owners are; set them down at the top of their lanes and give them a push
+  const roll = (tag: string, x: number) => page.evaluate(([t, px]) => {
+    const k = (window as unknown as { __lokki: { interaction: { props: { props: { tag?: string; heldBy: number | null; body: { setTranslation(v: object, w: boolean): void; setLinvel(v: object, w: boolean): void } }[]; release(p: unknown, v: object): void } } } }).__lokki;
+    const p = k.interaction.props.props.find((q) => q.tag === t)!;
+    if (p.heldBy !== null) { k.interaction.props.release(p, { x: 0, y: 0, z: 0 }); p.heldBy = null; } // out of the owner's hand
+    p.body.setTranslation({ x: px, y: 7.6, z: -345 }, true);
+    p.body.setLinvel({ x: 0, y: 0, z: 1.2 }, true);
+  }, [tag, x] as [string, number]);
+  await roll('familyCheese', -146.8);
+  await roll('kidBall', -166.2);
+  const where = (tag: string) => page.evaluate((t) => {
+    const k = (window as unknown as { __lokki: { interaction: { props: { props: { tag?: string; cur: { p: { x: number; y: number; z: number } } }[] } } } }).__lokki;
+    return k.interaction.props.props.find((q) => q.tag === t)!.cur.p;
+  }, tag);
+  // the zones at the foot of the steps (z -325.5 to -319): the cheese in the right-hand lane, the ball in the left-hand one
+  await expect.poll(async () => { const p = await where('familyCheese'); return p.z > -325.5 && p.z < -319 && Math.abs(p.x + 146.8) < 3.2; }, { timeout: 120_000, intervals: [1000] }).toBe(true);
+  await expect.poll(async () => { const p = await where('kidBall'); return p.z > -325.5 && p.z < -319 && Math.abs(p.x + 166.2) < 3.2; }, { timeout: 120_000, intervals: [1000] }).toBe(true);
   expect(errors).toEqual([]);
 });
 
