@@ -38,7 +38,7 @@ const KEY_ACTIONS: Record<string, string> = {
 
 /** The controller buttons and what they do, built from the real mapping so the help can never drift from it. */
 export function padHelp(): { button: string; action: string }[] {
-  const rows = [{ button: 'Left stick', action: 'Move and steer' }, { button: 'Right stick', action: 'Look' }, { button: 'LT (hold)', action: 'Brake and land: hold it with a ring ahead to glide onto it' }];
+  const rows = [{ button: 'Left stick', action: 'Move and steer' }, { button: 'Right stick', action: 'Look' }, { button: 'LT (hold)', action: 'Brake and land: hold it with a ring ahead to glide onto it' }, { button: 'LT (hold) + Back', action: 'After a setback: fly back to the row you were on' }];
   for (const [b, code] of [...HOLD, ...TAP]) rows.push({ button: BUTTON_NAMES[b], action: KEY_ACTIONS[code] ?? code });
   return rows;
 }
@@ -93,7 +93,9 @@ export function readPad(p: PadState, prev: readonly boolean[], dead: number, loo
   const held = new Set<string>();
   for (const [b, code] of HOLD) if (btn(b)) held.add(code);
   const pressed = p.buttons.map((b) => b.pressed);
-  const taps = TAP.filter(([b]) => pressed[b] && !prev[b]).map(([, code]) => code);
+  let taps = TAP.filter(([b]) => pressed[b] && !prev[b]).map(([, code]) => code);
+  // LT + Back flies back to the row you were on (P) instead of opening the skills
+  if (brake > 0.5 && taps.includes('KeyK')) taps = taps.map((c) => (c === 'KeyK' ? 'KeyP' : c));
   return { frame: { stick, look, held, taps }, pressed };
 }
 

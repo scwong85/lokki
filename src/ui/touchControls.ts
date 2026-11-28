@@ -15,6 +15,7 @@ type Btn = { code: string; mode: 'hold' | 'tap'; el: HTMLElement };
 
 const MENU: [string, string][] = [
   ['KeyL', 'Levels'],
+  ['KeyP', 'Fly back to the row'],
   ['KeyK', 'Skills & gull looks'],
   ['KeyO', 'Options'],
   ['KeyM', 'Sound on / off'],
@@ -71,6 +72,7 @@ export class TouchControls {
       <button class="t-btn t-toss" data-code="KeyQ" data-mode="tap" hidden>Toss</button>
       <button class="t-btn t-poop" data-code="KeyF" data-mode="tap">Poop</button>
       <button class="t-btn t-dive" data-code="ShiftLeft" data-mode="hold">Dive<small>slide to aim</small></button>
+      <button class="t-btn t-land" data-code="KeyS" data-mode="hold" aria-label="Land: hold with a ring ahead to glide onto it">Land</button>
       <button class="t-btn t-flap" data-code="Space" data-mode="hold">Flap</button>
       <div class="t-menupanel" hidden>${MENU.map(([c, t]) => `<button data-menu="${c}">${t}</button>`).join('')}<button data-menu="close" class="t-resume">Resume</button></div>`;
     root.appendChild(el);

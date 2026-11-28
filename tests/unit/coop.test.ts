@@ -53,6 +53,11 @@ describe('gamepad mapping', () => {
     buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: pressed.includes(i), value: i === PAD.LT ? lt : pressed.includes(i) ? 1 : 0 })),
   });
 
+  it('LT + Back flies back (P); Back alone opens the skills (K)', () => {
+    expect(readPad(pad([0, 0, 0, 0], [PAD.BACK], 1), [], 0.18, 900).frame.taps).toEqual(['KeyP']);
+    expect(readPad(pad([0, 0, 0, 0], [PAD.BACK]), [], 0.18, 900).frame.taps).toEqual(['KeyK']);
+  });
+
   it('sticks with a dead zone; up on the left stick is forward; the left trigger brakes', () => {
     const { frame } = readPad(pad([0.05, -1, 0, 0]), [], 0.18, 900);
     expect(frame.stick.x).toBe(0);
