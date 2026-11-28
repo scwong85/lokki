@@ -255,6 +255,8 @@ Each milestone ends with: a playable hosted/local build, a `docs/milestones/Mx.m
 - [ ] M114 Stage 1.1 First Light, version two: Breakfast on the Roof, four rows in two courses (built on `m114-first-light-v2`)
 - [ ] M126 Latch steps: items taken before a to-do opens still count (built on `m126-latch-steps`)
 - [ ] M125 Plan: Polyfork research draft (`docs/design/polyfork.md`, site unreadable so far)
+- [ ] M129 Stage 2.1 The Great Downhill: six rows and a finale down the steps (built on `m128-touch-land-act2-plan`)
+- [ ] M128 Fly back and Land on touch and gamepad (built on `m128-touch-land-act2-plan`)
 - [ ] M113 The level list: the Playground (old levels) behind one button (built on `m113-level-list`)
 
 ### M0 — Foundations (S)

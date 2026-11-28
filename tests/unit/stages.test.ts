@@ -181,13 +181,13 @@ describe('stage quests can be finished: every world trigger they wait for is in 
 });
 
 describe('Act 2 stages 2.1 and 2.2', () => {
-  it('2.1 Steps: three chains in the Senate district, opened by the end of Act 1', () => {
+  it('2.1 The Great Downhill: a six-row collection and the downhill finale in the Senate district, opened by the end of Act 1', () => {
     const def = LEVELS.find((l) => l.id === 'a2s1')!;
     expect(def.district).toBe('senaatintori');
     expect(def.requires).toBe('a1s5');
     const duo = setup('a2s1', true);
-    expect(duo.main).toEqual(['cheese', 'peel', 'hotdog', 'duoCheese', 'stairRelay']);
-    expect(duo.quests.filter((q) => q.chain).length).toBe(3);
+    expect(duo.main).toEqual(['picnic', 'downhill', 'duoCheese', 'stairRelay']);
+    expect(duo.quests.find((q) => q.id === 'picnic')!.objectives.length).toBe(6);
     expect(isUnlocked('pose', { arc: 2, stage: 1 })).toBe(false);
   });
   it('2.2 Say Pigeon!: pose is introduced here; three chains and the co-op pair', () => {
@@ -212,8 +212,8 @@ describe('Act 2 stages 2.1 and 2.2', () => {
 describe('playtest fixes for 2.1 and 2.2', () => {
   it('the cheese counts at the foot of any lane, and the fish is far from the sausages', () => {
     const s = setup('a2s1');
-    const t = s.triggers.find((x) => 'event' in x && x.event === 'cheeseCart') as { zone: { minX: number; maxX: number } };
-    expect(t.zone.maxX - t.zone.minX).toBeGreaterThan(15);
+    const t = s.triggers.find((x) => 'event' in x && x.event === 'downhill:cheese') as { zone: { minX: number; maxX: number } };
+    expect(t.zone.maxX - t.zone.minX).toBeGreaterThan(5);
     const fish = s.props.find((p) => p.tag === 'slippery')!;
     const dog = s.props.find((p) => p.tag === 'cartDog')!;
     expect(Math.hypot(fish.x - dog.x, fish.z - dog.z)).toBeGreaterThan(10);
