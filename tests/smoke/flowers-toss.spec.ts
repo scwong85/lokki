@@ -6,7 +6,7 @@ test('hard hat: flowers picked up off the floor make the foreman chase and tick 
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(() => localStorage.setItem('lokki-options-v1', JSON.stringify({ graphics: 'low', tutorialDone: true })));
-  await page.goto('/?level=a2s4&play');
+  await page.goto('/?level=turf-war-v1&play');
   await page.waitForFunction(() => (window as unknown as { __lokkiReady?: boolean }).__lokkiReady === true, null, { timeout: 120_000 });
   await page.waitForTimeout(1500);
   type Lk = { gull: { state: Record<string, unknown> }; npcs: { npcs: { role: string; x: number; z: number; mode: string; hadComfort: boolean }[]; soakRadius: (x: number, z: number, r: number) => number; serve: (n: unknown, st: string, type: string) => void }; interaction: { props: { props: { type: string; heldBy: number | null; carried: boolean; cur: { p: { x: number; z: number } } }[] }; carried: { type: string } | null }; quests: { onEvent: (e: string) => unknown } };

@@ -244,7 +244,8 @@ describe('Act 2 stages 2.3 and 2.4', () => {
     expect(def.reward).toBe('disguise');
     expect(def.switches?.[0].effect).toBe('disguise');
     expect(def.switches![0].x).toBeGreaterThan(-200);
-    expect(setup('a2s4', true).main).toEqual(['forgive', 'wardrobe', 'captainchain', 'duoTurf', 'dressing']);
+    expect(setup('a2s4', true).main).toEqual(['picnic', 'peace', 'duoTurf', 'dressing']);
+    expect(setup('turf-war-v1', true).main).toEqual(['forgive', 'wardrobe', 'captainchain', 'duoTurf', 'dressing']);
     expect(isUnlocked('disguise', { arc: 2, stage: 3 })).toBe(false);
     expect(isUnlocked('disguise', { arc: 2, stage: 4 })).toBe(true);
   });

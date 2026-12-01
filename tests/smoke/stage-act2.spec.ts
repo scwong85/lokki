@@ -77,7 +77,7 @@ test('stage 2.4 Turf War: the pigeons are there and the captain\'s cap works', a
   test.setTimeout(240_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  const l = await open(page, 'a2s4');
+  const l = await open(page, 'turf-war-v1');
   expect(await l((x) => x.gate)).toEqual({ arc: 2, stage: 4 });
   expect(await l((x) => x.quests.quests.map((q) => q.id))).toEqual(['forgive', 'wardrobe', 'captainchain']);
   await l((x) => { Object.assign(x.gull.state, { x: -148, y: 0.5, z: -288.8, vx: 0, vy: 0, vz: 0, mode: 'ground' }); return 0; });

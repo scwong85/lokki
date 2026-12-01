@@ -22,7 +22,8 @@ export const STAGE_VICTIMS: Record<string, Record<string, string | Record<string
   'say-pigeon-v1': { photos: 'selfie', caps: 'graduate', shutterbug: 'selfie' },
   a2s3: {}, // the clock rows carry their own
   'ding-dong-v1': { bell: 'picnic', lunch: 'driver', bellsplat: 'granny' },
-  a2s4: { wardrobe: 'hardhat', captainchain: 'guard' },
+  a2s4: {}, // the territory rows carry their own
+  'turf-war-v1': { wardrobe: 'hardhat', captainchain: 'guard' },
   a2s5: { ceremony: { photo: 'mayor', key: 'mayor', nest: 'mayor' }, shhh: { snacks: 'student', hushed: 'librarian', splat: 'librarian' }, screen: 'conductor' },
 };
 

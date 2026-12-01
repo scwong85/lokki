@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LEVELS } from '../../src/data/levels';
 
 /** Every chain level: its cast, stall and goods fit together, so the chain can be played through. */
-const chainLevels = LEVELS.filter((l) => l.arc === undefined && [...(l.extraQuests ?? [])].some((q) => q.chain && q.objectives.some((o) => o.id === 'lure' && o.event?.startsWith('atStation'))));
+const chainLevels = LEVELS.filter((l) => l.arc === undefined && l.id !== 'turf-war-v1' /* a three-chain stage, the florist chain is its second quest */ && [...(l.extraQuests ?? [])].some((q) => q.chain && q.objectives.some((o) => o.id === 'lure' && o.event?.startsWith('atStation'))));
 
 describe('chain levels', () => {
   it('there are seven: Map and Cone, the five rebuilt fetch levels and the first Mood Swings', () => {
