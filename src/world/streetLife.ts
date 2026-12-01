@@ -63,7 +63,7 @@ export class StreetLife {
   private ctx: { walkable: (x: number, z: number) => boolean; rng: Rng };
   readonly group = new THREE.Group();
 
-  constructor(parent: THREE.Object3D, walkable: (x: number, z: number) => boolean, keepClear: readonly { x: number; z: number; r: number }[], people: number, cyclists: number, seed = 4321) {
+  constructor(parent: THREE.Object3D, walkable: (x: number, z: number) => boolean, keepClear: readonly { x: number; z: number; r: number }[], people: number, cyclists: number, seed = 4321, hubs: readonly { x: number; z: number; r: number; people: number }[] = []) {
     this.rng = createRng(seed);
     this.ctx = { walkable, rng: this.rng };
     parent.add(this.group);
@@ -78,6 +78,18 @@ export class StreetLife {
       }
     };
     for (let i = 0; i < people; i++) spawn('walk', i);
+    // M131: the walkers above spawn within 250 m of the market, which left Senate Square (340 m away) empty; each hub gets its own
+    hubs.forEach((h, hi) => {
+      for (let k = 0; k < h.people; k++) {
+        for (let i = 0; i < 60; i++) {
+          const a = this.rng.range(0, Math.PI * 2), d = this.rng.range(3, h.r);
+          const x = h.x + Math.cos(a) * d, z = h.z + Math.sin(a) * d;
+          if (!free(x, z)) continue;
+          this.walkers.push(newWalker(2000 + hi * 100 + k, 'walk', x, z, this.rng));
+          break;
+        }
+      }
+    });
     for (let i = 0; i < cyclists; i++) spawn('bike', 1000 + i);
     for (const w of this.walkers) {
       if (w.kind === 'walk') {

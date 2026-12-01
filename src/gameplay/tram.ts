@@ -8,7 +8,7 @@ import { tuning } from '../core/tuning';
 export type TramMode = 'run' | 'dwell' | 'blocked';
 
 export interface TramEvent {
-  type: 'bell' | 'blocked' | 'cleared';
+  type: 'bell' | 'blocked' | 'cleared' | 'arrive';
 }
 
 export interface TramDef {
@@ -71,6 +71,7 @@ export class Tram {
           this.x = d.stopX;
           this.mode = 'dwell';
           this.timer = t.dwellSeconds.value;
+          ev.push({ type: 'arrive' });
         }
         if (this.stopped && Math.abs(this.x - d.stopX) > 6) this.stopped = false;
         if ((this.dir === 1 && this.x >= d.x1) || (this.dir === -1 && this.x <= d.x0)) {
@@ -84,6 +85,21 @@ export class Tram {
     }
     this.vx = dt > 0 ? (this.x - before) / dt : 0;
     return ev;
+  }
+
+  /**
+   * Seconds until the tram is next standing at the stop (0 while it is there). A wait for the timetable board (M131):
+   * dwell time at either end, the trip to the end and back when it has just left the stop, and a halt for a blocked track.
+   */
+  arrivesIn(): number {
+    const d = this.def, t = tuning.tram, v = t.speed.value;
+    const atStop = Math.abs(this.x - d.stopX) < 0.6;
+    if (this.mode === 'dwell' && atStop) return 0;
+    const wait = this.mode === 'dwell' ? Math.max(0, this.timer) : this.mode === 'blocked' ? Math.max(0, this.blockT) : 0;
+    const towardStop = Math.sign(d.stopX - this.x) === this.dir;
+    if (towardStop || this.mode === 'dwell') return wait + Math.abs(d.stopX - this.x) / v;
+    const end = this.dir === 1 ? d.x1 : d.x0;
+    return wait + (Math.abs(end - this.x) + Math.abs(end - d.stopX)) / v + t.endSeconds.value;
   }
 
   /** Is (x,z) on the roof footprint (with a little slack)? */

@@ -187,5 +187,61 @@ export function planDressing(ctx: DressCtx, seed = 1234): Placement[] {
     }
     kept.push(...mine);
   }
+  kept.push(...planSquare(SENATE_SQUARE, ctx, seed + 1));
   return kept;
+}
+
+/** A paved square the street-furniture pass above never reaches (it only covers streets and parks within about 300 m of the market). */
+export interface SquareDef {
+  x0: number;
+  x1: number;
+  z0: number;
+  z1: number;
+  /** The middle (a statue, a fountain): benches ring it and face it. */
+  centre: { x: number; z: number };
+  /** Bands to leave bare (the tram line): `z` ± `half` across the whole square. */
+  bands: { z: number; half: number }[];
+}
+
+/** Senate Square: open ground roughly x -215..-95, z -320..-255, the Emperor's statue in the middle, the tram line across it (z -276). */
+export const SENATE_SQUARE: SquareDef = { x0: -212, x1: -100, z0: -318, z1: -257, centre: { x: -156.5, z: -300 }, bands: [{ z: -276, half: 4.5 }] };
+
+/**
+ * Street furniture for a paved square (M131): lamps along the two long edges, benches ringing the statue and facing it, planters and
+ * café tables in the corners, bollards along the pavement edge. Pure and seeded; everything stays on free land off the tram line.
+ */
+export function planSquare(sq: SquareDef, ctx: DressCtx, seed = 99): Placement[] {
+  const rng = createRng(seed);
+  const out: Placement[] = [];
+  const onBand = (z: number, pad = 0) => sq.bands.some((b) => Math.abs(z - b.z) < b.half + pad);
+  const ok = (x: number, z: number, pad = 0.8) =>
+    x > sq.x0 && x < sq.x1 && z > sq.z0 && z < sq.z1 && !onBand(z, 0.5) && ctx.isLand(x, z) &&
+    ctx.keepClear.every((k) => Math.hypot(x - k.x, z - k.z) > k.r) &&
+    [[0, 0], [pad, 0], [-pad, 0], [0, pad], [0, -pad]].every(([dx, dz]) => !ctx.solid(x + dx, z + dz));
+  const add = (type: DressType, x: number, z: number, rot: number, s = 1, pad?: number) => {
+    if (ok(x, z, pad) && out.every((o) => Math.hypot(o.x - x, o.z - z) > (type === 'bollard' ? 2 : 2.2))) out.push({ type, x, z, rot, s });
+  };
+  // lamps: two rows, staggered; they lean their arms over the square
+  for (let x = sq.x0 + 6; x < sq.x1; x += 13) {
+    add('lamp', x, sq.z1 - 2.5, Math.PI, 1);
+    add('lamp', x + 6.5, sq.z0 + 2.5, 0, 1);
+  }
+  // benches ringing the statue, facing it, with a gap on the tram side
+  const R = 15;
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2 + 0.3;
+    const x = sq.centre.x + Math.cos(a) * R, z = sq.centre.z + Math.sin(a) * R;
+    add('bench', x, z, Math.atan2(sq.centre.x - x, sq.centre.z - z));
+  }
+  // planters in two rows near the edges, a little cluster of café tables at each end
+  for (let x = sq.x0 + 9; x < sq.x1; x += 19) {
+    add('planter', x, sq.z1 - 5, 0, rng.range(0.9, 1.15));
+    add('planter', x + 9, sq.z0 + 5, 0, rng.range(0.9, 1.15));
+  }
+  for (const end of [sq.x0 + 12, sq.x1 - 12]) {
+    for (let i = 0; i < 3; i++) add('cafetable', end + (i - 1) * 4.2, sq.z1 - 9 - (i % 2) * 2.5, rng.range(0, Math.PI), 1, 1.4);
+  }
+  // bollards along the south pavement edge
+  for (let x = sq.x0 + 3; x < sq.x1; x += 7) add('bollard', x, sq.z1 - 0.8, 0);
+  return out;
 }
