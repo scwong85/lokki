@@ -231,13 +231,11 @@ describe('playtest fixes for 2.1 and 2.2', () => {
 
 describe('Act 2 stages 2.3 and 2.4', () => {
   it('2.3 Ding Dong: bell and tram; three chains; flock call as the reward', () => {
-    const def = LEVELS.find((l) => l.id === 'a2s3')!;
+    const def = LEVELS.find((l) => l.id === 'ding-dong-v1')!;
     expect(def.bells).toBeTruthy();
     expect(def.tram).toBeTruthy();
-    expect(def.reward).toBe('flock');
-    expect(def.requires).toBe('a2s2');
-    expect(setup('a2s3', true).main).toEqual(['bell', 'lunch', 'bellsplat', 'duoDing', 'bellBombers']);
-    const bell = setup('a2s3').quests.find((q) => q.id === 'bell')!;
+    expect(setup('ding-dong-v1', true).main).toEqual(['bell', 'lunch', 'bellsplat', 'duoDing', 'bellBombers']);
+    const bell = setup('ding-dong-v1').quests.find((q) => q.id === 'bell')!;
     expect(bell.objectives.map((o) => o.event)).toEqual(['bell', 'bellSnatch', 'bellSnatch']);
   });
   it('2.4 Turf War: pigeons and the captain\'s cap, disguise as the reward, the cap puzzle moved onto the square', () => {

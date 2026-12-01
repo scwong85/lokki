@@ -20,7 +20,8 @@ export const STAGE_VICTIMS: Record<string, Record<string, string | Record<string
   a2s1: { peel: 'walker', hotdog: 'hotdog' },
   a2s2: {}, // the album rows carry their own
   'say-pigeon-v1': { photos: 'selfie', caps: 'graduate', shutterbug: 'selfie' },
-  a2s3: { bell: 'picnic', lunch: 'driver', bellsplat: 'granny' },
+  a2s3: {}, // the clock rows carry their own
+  'ding-dong-v1': { bell: 'picnic', lunch: 'driver', bellsplat: 'granny' },
   a2s4: { wardrobe: 'hardhat', captainchain: 'guard' },
   a2s5: { ceremony: { photo: 'mayor', key: 'mayor', nest: 'mayor' }, shhh: { snacks: 'student', hushed: 'librarian', splat: 'librarian' }, screen: 'conductor' },
 };

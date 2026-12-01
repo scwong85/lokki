@@ -64,7 +64,7 @@ test('stage 2.3 Ding Dong: the bell ticks the first step', async ({ page }) => {
   test.setTimeout(240_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  const l = await open(page, 'a2s3');
+  const l = await open(page, 'ding-dong-v1');
   expect(await l((x) => x.gate)).toEqual({ arc: 2, stage: 3 });
   expect(await l((x) => x.quests.quests.map((q) => q.id))).toEqual(['bell', 'lunch', 'bellsplat']);
   await l((x) => { (x as unknown as { ringBell: () => void }).ringBell(); return 0; });
