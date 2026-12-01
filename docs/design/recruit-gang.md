@@ -84,7 +84,7 @@ Ranked by fit with what exists:
 - **M134 to M138** Stages 3.1 to 3.5 (one milestone each; 3.5 is the finale).
 - After: rebuild 2.2 to 2.5 on the timetable idea; Act 4.
 
-## 6. Open questions
-1. Gull names are placeholders (Finnish flavour): rename freely.
-2. Should recruits be playable in co-op as the second gull? (Proposal: no, cosmetic followers only.)
-3. Is 3.5 skippable with fewer than 4 recruits? (Proposal: no, the stage needs 4; wishes can be redone.)
+## 6. Decisions (answered 2026-12-01)
+1. Recruits are cosmetic followers, not the second gull in co-op.
+2. 3.5 needs at least 4 recruits; wishes can be redone.
+3. Gull names stay as placeholders for now.
