@@ -2838,6 +2838,13 @@ function onNpcEvents(evs: NpcEvent[]): void {
         if (e.framed >= 2) notes(quests.onEvent('coop:photobomb'));
         // a pose in the picture ruins it your way (Act 2)
         const poses = photoPoses(e.who);
+        // M132: a named photographer says which photo it was, and how it was ruined (a pose, or with something in the beak)
+        if (e.npc.name) {
+          const key = `photo:${e.npc.name.toLowerCase()}`;
+          notes(quests.onEvent(key));
+          if (poses.length) notes(quests.onEvent(`${key}:pose`));
+          if (interaction.carried) notes(quests.onEvent(`${key}:carry`));
+        }
         if (poses.length) {
           notes(quests.onEvent('pose:any'));
           for (const k of new Set(poses)) notes(quests.onEvent(`pose:${k}`));

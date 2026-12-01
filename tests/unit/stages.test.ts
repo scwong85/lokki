@@ -191,14 +191,14 @@ describe('Act 2 stages 2.1 and 2.2', () => {
     expect(isUnlocked('pose', { arc: 2, stage: 1 })).toBe(false);
   });
   it('2.2 Say Pigeon!: pose is introduced here; three chains and the co-op pair', () => {
-    const duo = setup('a2s2', true);
+    const duo = setup('say-pigeon-v1', true);
     expect(duo.main).toEqual(['photos', 'caps', 'shutterbug', 'duoPigeon', 'duoPose']);
     expect(introducedAt({ arc: 2, stage: 2 }).map((m) => m.id)).toEqual(['pose']);
     expect(isUnlocked('pose', { arc: 2, stage: 2 })).toBe(true);
     expect(introducedAt({ arc: 2, stage: 4 }).map((m) => m.id)).toEqual(['disguise']);
   });
   it('the three photos need three different poses (the second and third wait for "new")', () => {
-    const photos = setup('a2s2').quests.find((q) => q.id === 'photos')!;
+    const photos = setup('say-pigeon-v1').quests.find((q) => q.id === 'photos')!;
     expect(photos.objectives.map((o) => o.event)).toEqual(['pose:any', 'pose:new', 'pose:new']);
   });
   it('the vendor storms off and the quay trap uses a slippery fish on the walker\'s route', () => {
@@ -219,11 +219,11 @@ describe('playtest fixes for 2.1 and 2.2', () => {
     expect(Math.hypot(fish.x - dog.x, fish.z - dog.z)).toBeGreaterThan(10);
   });
   it('taking the cap counts however it is picked up (grab:cap)', () => {
-    const caps = setup('a2s2').quests.find((q) => q.id === 'caps')!;
+    const caps = setup('say-pigeon-v1').quests.find((q) => q.id === 'caps')!;
     expect(caps.objectives[0].event).toBe('grab:cap');
   });
   it('the photographers stand within a fright of each other', () => {
-    const p = setup('a2s2').tourists.filter((t) => t.role === 'selfie');
+    const p = setup('say-pigeon-v1').tourists.filter((t) => t.role === 'selfie');
     expect(p.length).toBe(3);
     for (let i = 1; i < p.length; i++) expect(Math.hypot(p[i].x - p[i - 1].x, p[i].z - p[i - 1].z)).toBeLessThan(3.4);
   });
