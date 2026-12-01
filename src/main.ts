@@ -128,6 +128,8 @@ import { tickMotion } from './render/motion';
 import { districtOf } from './world/districts';
 import { Birds } from './world/birds';
 import { TRAM as SENATE_TRAM } from './data/levels/senate2';
+/** Where the people the tram brings head for: the foot of the Cathedral steps (photo queue). */
+const SENATE_STEPS_FOOT = { x: -156.5, z: -322 };
 import { STATUE, counter } from './data/places';
 import { SKIES, skyById } from './data/skies';
 import { LockMarker } from './render/lockMarker';
@@ -214,7 +216,7 @@ const lowGfx = new OptionsStore().load().graphics === 'low' || new URLSearchPara
 // small white birds circling over the harbour, the parks and the squares (fewer on the low preset)
 const birds = greybox ? null : new Birds(lowGfx ? 8 : 16);
 if (birds) scene.add(birds.mesh);
-const streetLife = greybox ? null : new StreetLife(scene, walkable, keepClearSpots, Math.round(tuning.street.walkers.value * (lowGfx ? 0.5 : 1)), Math.round(tuning.street.cyclists.value * (lowGfx ? 0.5 : 1)));
+const streetLife = greybox ? null : new StreetLife(scene, walkable, keepClearSpots, Math.round(tuning.street.walkers.value * (lowGfx ? 0.5 : 1)), Math.round(tuning.street.cyclists.value * (lowGfx ? 0.5 : 1)), 4321, [{ x: -156.5, z: -295, r: 45, people: Math.round(tuning.street.squareWalkers.value * (lowGfx ? 0.5 : 1)) }]);
 const ripples = new Ripples();
 scene.add(ripples.group);
 let rippleT = 0;
@@ -1674,6 +1676,13 @@ function stepSenate(dt: number): void {
       } else if (e.type === 'cleared') {
         for (const p of free) if (p.type === 'bottle' && tram.trackAhead(p.cur.p.x, p.cur.p.z, tuning.tram.brakeDistance.value + 4)) interaction.props.destroy(p);
         npcs?.sendRole('driver', [{ x: tram.def.stopX - 7, z: tram.def.z + 3, name: 'the tram' }]);
+      } else if (e.type === 'arrive') {
+        // M131: on Senate Square the tram brings people: they step off at the stop and walk to the Cathedral steps for photos
+        const n = Math.round(tuning.tram.passengers.value);
+        if (npcs && !isGuest() && level.district === 'senaatintori' && n > 0) {
+          npcs.ferryCrowd({ x: tram.def.stopX - 3, z: tram.def.z + 3 }, SENATE_STEPS_FOOT, n, 14, (i) => [0xf7a1c4, 0x9ec9f0, 0xffd36e, 0xb8e0c8, 0xc7b5e0, 0xf2a35e][i % 6], poisFor(level.district));
+          runLog.add(simTime, 'tram:arrive');
+        }
       } else {
         const d = Math.hypot(gull.state.x - tram.x, gull.state.z - tram.def.z);
         if (level.tram || d < 160) audio.play('tramBell', distanceGain(d, 15, 160, 0)); // ding-ding, fading with distance
@@ -3467,7 +3476,7 @@ startLoop({
     // the waits line (M120): only for the waits a stage's to-dos depend on
     {
       const ferry = timetable && (level.reactions ?? []).some((r) => r.on === 'ferryIn') ? timetable.nextIn('ferry') : null;
-      const line = levelCleared ? '' : waitLine({ ferry, lunch: defense?.lunchIn() ?? null });
+      const line = levelCleared ? '' : waitLine({ ferry, lunch: defense?.lunchIn() ?? null, tram: tram && level.district === 'senaatintori' && level.arc !== undefined ? tram.arrivesIn() : null });
       waitsEl.hidden = !line;
       if (line && waitsEl.textContent !== line) waitsEl.textContent = line;
     }

@@ -99,3 +99,11 @@ describe('relaxed play (M120)', () => {
     expect(assist.easy).toBe(false);
   });
 });
+
+describe('waits line: tram (M131)', () => {
+  it('shows the tram countdown with the others', () => {
+    expect(waitLine({ tram: 45 })).toBe('🚋 Next tram in 0:45');
+    expect(waitLine({ tram: 0 })).toBe('🚋 The tram is in');
+    expect(waitLine({ ferry: 40, tram: 12 })).toBe('⛴ Next ferry in 0:40 · 🚋 Next tram in 0:12');
+  });
+});

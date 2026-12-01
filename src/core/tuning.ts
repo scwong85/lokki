@@ -158,6 +158,7 @@ export const tuning = {
     walkers: p(12, 0, 40, 1), // pedestrians wandering the streets (halved on the low graphics preset)
     cyclists: p(4, 0, 15, 1), // cyclists
     cull: p(150, 40, 400, 10), // only people this close to you are moved and drawn (m)
+    squareWalkers: p(10, 0, 30, 1), // extra pedestrians strolling Senate Square (halved on the low graphics preset)
   },
   people: {
     facing: p(3.14, -3.15, 3.15, 0.05), // model yaw so people face where they walk
@@ -349,6 +350,7 @@ export const tuning = {
     blockedSeconds: p(14, 4, 40, 1), // halted while the driver clears the track
     brakeDistance: p(9, 3, 30, 0.5), // something on the track this far ahead stops the tram
     trackSlack: p(1.5, 0, 4, 0.1), // how far beside the rails still counts as on the track
+    passengers: p(5, 0, 12, 1), // people who step off when the tram reaches the stop (Senate Square levels)
   },
   havoc: {
     runSeconds: p(180, 60, 600, 10), // length of a Havoc Hour run
