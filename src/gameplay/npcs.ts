@@ -329,8 +329,9 @@ export class NpcManager implements NpcHooks {
   }
 
   /** A ferry comes in: up to `max` passengers step off at the quay (the same people are reused for the next ferry). */
-  ferryCrowd(at: { x: number; z: number }, to: { x: number; z: number }, count: number, max: number, color: (i: number) => number, pois: readonly Poi[] = []): void {
-    const mine = this.npcs.filter((n) => n.role === 'passenger');
+  ferryCrowd(at: { x: number; z: number }, to: { x: number; z: number }, count: number, max: number, color: (i: number) => number, pois: readonly Poi[] = [], goals?: readonly { x: number; z: number }[], reusable?: (n: Npc) => boolean): void {
+    // `goals` (the tram, M131): where each one walks, round obstacles; `reusable`: only people who have finished their walk are brought back to the stop, so nobody is teleported mid-stride
+    const mine = this.npcs.filter((n) => n.role === 'passenger' && (!reusable || reusable(n)));
     for (let i = 0; i < count; i++) {
       const x = at.x + (i % 3) * 1.2, z = at.z + Math.floor(i / 3) * 1.2;
       let n = mine[i];
@@ -341,7 +342,7 @@ export class NpcManager implements NpcHooks {
       if (pois.length) { n.routine = pickRoutine(pois, this.rng, 3); n.routineI = 0; n.stop = null; n.stance = 'none'; }
       n.homeX = to.x; // once ashore they stroll around the square, not back at the quay
       n.homeZ = to.z;
-      n.goal = { x: to.x + (i - count / 2) * 1.5, z: to.z, name: 'ferry-walk' };
+      n.goal = goals ? { x: goals[i % goals.length].x, z: goals[i % goals.length].z, name: 'ferry-walk' } : { x: to.x + (i - count / 2) * 1.5, z: to.z, name: 'ferry-walk' };
       n.targetX = n.goal.x;
       n.targetZ = n.goal.z;
       n.nextT = 0;

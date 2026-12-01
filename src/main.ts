@@ -61,7 +61,7 @@ import { Puffs, type PuffKind } from './render/puffs';
 import { HavocRun } from './gameplay/havoc/scoring';
 import { RunLog } from './gameplay/runLog';
 import { HavocHud } from './ui/havocHud';
-import { Tram } from './gameplay/tram';
+import { Tram, passengerGoals } from './gameplay/tram';
 import { PigeonGang } from './gameplay/pigeons';
 import { PicnicGuests } from './world/picnicGuests';
 import { RowTimes } from './gameplay/rowTimes';
@@ -127,7 +127,7 @@ import { Sky } from './render/sky';
 import { tickMotion } from './render/motion';
 import { districtOf } from './world/districts';
 import { Birds } from './world/birds';
-import { TRAM as SENATE_TRAM } from './data/levels/senate2';
+import { TRAM as SENATE_TRAM, EMPEROR } from './data/levels/senate2';
 /** Where the people the tram brings head for: the foot of the Cathedral steps (photo queue). */
 const SENATE_STEPS_FOOT = { x: -156.5, z: -322 };
 import { STATUE, counter } from './data/places';
@@ -1680,7 +1680,9 @@ function stepSenate(dt: number): void {
         // M131: on Senate Square the tram brings people: they step off at the stop and walk to the Cathedral steps for photos
         const n = Math.round(tuning.tram.passengers.value);
         if (npcs && !isGuest() && level.district === 'senaatintori' && n > 0) {
-          npcs.ferryCrowd({ x: tram.def.stopX - 3, z: tram.def.z + 3 }, SENATE_STEPS_FOOT, n, 14, (i) => [0xf7a1c4, 0x9ec9f0, 0xffd36e, 0xb8e0c8, 0xc7b5e0, 0xf2a35e][i % 6], poisFor(level.district));
+          const from = { x: tram.def.stopX - 3, z: tram.def.z + 3 };
+          // walk round the statue (people do not path-find) and bring back only people who have finished their walk and are out of sight
+          npcs.ferryCrowd(from, SENATE_STEPS_FOOT, n, 14, (i) => [0xf7a1c4, 0x9ec9f0, 0xffd36e, 0xb8e0c8, 0xc7b5e0, 0xf2a35e][i % 6], poisFor(level.district), passengerGoals(from, SENATE_STEPS_FOOT, EMPEROR, n, 9), (p) => p.goal === null && Math.hypot(p.x - gull.state.x, p.z - gull.state.z) > 40);
           runLog.add(simTime, 'tram:arrive');
         }
       } else {

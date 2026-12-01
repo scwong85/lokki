@@ -21,6 +21,30 @@ export interface TramDef {
   roofY: number;
 }
 
+/**
+ * Where the people who step off the tram walk to (M131): spots at the foot of the steps on both sides of the statue, each reached by a
+ * straight line that stays at least `clear` metres from the statue (people do not walk round things, so the line must not need to).
+ */
+export function passengerGoals(from: { x: number; z: number }, steps: { x: number; z: number }, statue: { x: number; z: number }, count: number, clear: number): { x: number; z: number }[] {
+  const dist = (g: { x: number; z: number }): number => {
+    const dx = g.x - from.x, dz = g.z - from.z, l2 = dx * dx + dz * dz || 1;
+    const t = Math.max(0, Math.min(1, ((statue.x - from.x) * dx + (statue.z - from.z) * dz) / l2));
+    return Math.hypot(from.x + dx * t - statue.x, from.z + dz * t - statue.z);
+  };
+  const out: { x: number; z: number }[] = [];
+  for (let i = 0; i < count; i++) {
+    const side = i % 2 === 0 ? 1 : -1;
+    let off = 4 + Math.floor(i / 2) * 2.2;
+    let g = { x: steps.x + side * off, z: steps.z };
+    while (dist(g) < clear && off < 60) {
+      off += 1;
+      g = { x: steps.x + side * off, z: steps.z };
+    }
+    out.push(g);
+  }
+  return out;
+}
+
 export class Tram {
   x: number;
   dir: 1 | -1 = 1;
