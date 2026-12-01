@@ -253,6 +253,9 @@ Each milestone ends with: a playable hosted/local build, a `docs/milestones/Mx.m
 - [ ] M118 Playtest fixes: Bottle Service, courses that open early, a softer 1.3 (built on `m118-playtest-fixes`, merged)
 - [ ] M115 to M117 Act 1 on the new formula: 1.3 Market Day Heist, 1.4 One Bad Afternoon, 1.5 The Warden, old chains moved across the map (built on `m115-act1-v2`)
 - [ ] M114 Stage 1.1 First Light, version two: Breakfast on the Roof, four rows in two courses (built on `m114-first-light-v2`)
+- [ ] M130 Plan: The Gang: recruit gulls by wishes, ring course, havoc finale in Act 3 Esplanadi; Act 2 timetable and crowd (`docs/design/recruit-gang.md`; built on `m130-recruit-gang-plan`)
+- [ ] M128 and M129 Touch Land button, fly back, stage 2.1 The Great Downhill (merged)
+- [ ] M127 Drop the Polyfork plan (merged)
 - [ ] M126 Latch steps: items taken before a to-do opens still count (built on `m126-latch-steps`)
 - [ ] M113 The level list: the Playground (old levels) behind one button (built on `m113-level-list`)
 
@@ -521,6 +524,9 @@ Research (`docs/design/realistic-city-research.md`): Helsinki's own CC BY data, 
 
 ### M110 — Real city R3 (roofs): roof colours from the aerial photo (S–M)
 Each building's roof is sampled in the saved 2025 orthophoto, reduced to one of seven classes (dark, slate, grey, pale, terracotta, sand, copper) and drawn in pastel versions of it. Details: `docs/milestones/M110.md`.
+
+### M130 — Plan: The Gang (S)
+Act 3 Esplanadi becomes the Gang act: recruit gulls by fulfilling wishes (ice creams, a ring course, shiny things...), then a havoc cutscene with the whole gang; the roster persists. Act 2 gets a timetable board and a timetable-driven crowd. Docs only. Details: `docs/design/recruit-gang.md`. Next: M131 timetable and crowd, M132 rings, M133 gang engine, M134 to M138 stages 3.1 to 3.5.
 
 ### After M63 (backlog)
  Tablecloth yank, prank button, hide and BOO and the rest of the slate (`docs/design/mischief-mechanics.md`), then convert the stall-chain levels to the new toys.
