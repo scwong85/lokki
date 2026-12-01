@@ -24,7 +24,8 @@ export const STAGE_VICTIMS: Record<string, Record<string, string | Record<string
   'ding-dong-v1': { bell: 'picnic', lunch: 'driver', bellsplat: 'granny' },
   a2s4: {}, // the territory rows carry their own
   'turf-war-v1': { wardrobe: 'hardhat', captainchain: 'guard' },
-  a2s5: { ceremony: { photo: 'mayor', key: 'mayor', nest: 'mayor' }, shhh: { snacks: 'student', hushed: 'librarian', splat: 'librarian' }, screen: 'conductor' },
+  a2s5: {}, // the ceremony rows carry their own
+  'key-v1': { ceremony: { photo: 'mayor', key: 'mayor', nest: 'mayor' }, shhh: { snacks: 'student', hushed: 'librarian', splat: 'librarian' }, screen: 'conductor' },
 };
 
 /** Put the victims on the stage chains (copies of the objectives, so a Playground level that shares a quest is not touched). */

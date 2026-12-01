@@ -6,6 +6,7 @@ import { GREAT_DOWNHILL } from './downhill';
 import { SAY_PIGEON_V2 } from './sayPigeon';
 import { DING_DONG_V2 } from './dingDong';
 import { TURF_WAR_V2 } from './turfWar';
+import { KEY_V2 } from './keyCity';
 import { STEPS_STAGE, SAY_PIGEON_STAGE, DING_DONG_STAGE, TURF_WAR_STAGE, KEY_STAGE } from './arc2';
 import { BUFFET } from './buffet';
 import { applyVictims } from './victims';
@@ -89,6 +90,9 @@ export const DING_DONG_V1: LevelDef = { ...DING_DONG_STAGE, id: 'ding-dong-v1', 
 /** The first Turf War (M70): three chains, kept in the Playground; stage 2.4 is now `TURF_WAR_V2`. */
 export const TURF_WAR_V1: LevelDef = { ...TURF_WAR_STAGE, id: 'turf-war-v1', name: 'Turf War (the first version)', series: 'Short stages (old)', arc: undefined, stage: undefined, requires: undefined, reward: undefined, gate: { arc: 2, stage: 4 } };
 
+/** The first Key to the City (M70): three big chains, kept in the Playground; stage 2.5 is now `KEY_V2`. */
+export const KEY_V1: LevelDef = { ...KEY_STAGE, id: 'key-v1', name: 'The Key to the City (the first version)', series: 'Short stages (old)', arc: undefined, stage: undefined, requires: undefined, reward: undefined, gate: { arc: 2, stage: 5 } };
+
 export const STEPS_V1: LevelDef = { ...STEPS_STAGE, id: 'steps-v1', name: 'Steps (the first version)', series: 'Short stages (old)', arc: undefined, stage: undefined, requires: undefined, reward: undefined, gate: { arc: 2, stage: 1 } };
 
 /** The first Strings Attached (M62): kept in the Playground with stage 1.3's mechanics; stage 1.3 is now the Market Day Heist. */
@@ -98,7 +102,7 @@ export const STRINGS_ATTACHED_V1: LevelDef = { ...STRINGS_ATTACHED, id: 'strings
 export const MOOD_SWINGS_V1: LevelDef = { ...MOOD_SWINGS, id: 'mood-swings-v1', name: 'Mood Swings (the first version)', series: 'Short stages (old)', arc: undefined, stage: undefined, requires: undefined, reward: undefined, gate: { arc: 1, stage: 4 } };
 export const THE_WARDEN_V1: LevelDef = { ...THE_WARDEN_STAGE, id: 'the-warden-v1', name: 'The Warden, stage (the first version)', series: 'Short stages (old)', arc: undefined, stage: undefined, requires: undefined, reward: undefined, gate: { arc: 1, stage: 5 } };
 
-export const LEVELS: LevelDef[] = [FIRST_LIGHT_V2, GULL_PICNIC_V2, MARKET_DAY_HEIST, ONE_BAD_AFTERNOON, THE_WARDEN_DAY, GREAT_DOWNHILL, SAY_PIGEON_V2, DING_DONG_V2, TURF_WAR_V2, KEY_STAGE, SNACK_ATTACK, BOMBS_AWAY, NOSY_PARKERS, BUTTERFINGERS, CITY_STRIKES, OWL_BE_BACK, THE_WARDEN, HARBOUR_DAY, CAW_OF_THE_WILD, INVISIBLE_MAZE, HEAVY_LIFTING, GULLS_ELEVEN, COO_COO, THERMAL_EXPRESS, VAPPU_EVE, HERRING_MARKET, WEDDING_BELLS, FROZEN_HARBOUR, THE_RIVAL, NIGHT_MARKET, THE_DRONE, GRAND_FINALE, CHEESE_RUN, SAY_PIGEON, DING_DONG, TRAM_SURFING, TURF_WAR, NEW_LOOK, CONCERT_NIGHT, CHRISTMAS_MARKET, LIBRARY_RULE, KEY_TO_THE_CITY, DONT_BLOCK_MY_SUN, GOOD_BOY, SPLASH_ZONE, MAP_AND_CONE, WET_FLOOR, PIED_PIPER, HONK, SPLASH_LANDING, TUG_OF_WAR, RUSH_HOUR, STRIKE, JUKEBOX_HERO, RED_BUTTON, PEEKABOO, TABLECLOTH, SERVICE_BELL, LEAF_BLOWER, DOMINO_RALLY, CAPTAIN_GULL, HUSH_PUPPY, BLOCK_PARTY, SHOO, BREADCRUMBS, BUFFET, GRAND_OPENING, FIRE_DRILL, FISH_MARKET, GULL_PICNIC_V1, STEPS_V1, SAY_PIGEON_V1, DING_DONG_V1, TURF_WAR_V1, FIRST_LIGHT_V1, STRINGS_ATTACHED_V1, MOOD_SWINGS_V1, THE_WARDEN_V1, PICNIC_LAB, SANDBOX, HAVOC_HOUR];
+export const LEVELS: LevelDef[] = [FIRST_LIGHT_V2, GULL_PICNIC_V2, MARKET_DAY_HEIST, ONE_BAD_AFTERNOON, THE_WARDEN_DAY, GREAT_DOWNHILL, SAY_PIGEON_V2, DING_DONG_V2, TURF_WAR_V2, KEY_V2, SNACK_ATTACK, BOMBS_AWAY, NOSY_PARKERS, BUTTERFINGERS, CITY_STRIKES, OWL_BE_BACK, THE_WARDEN, HARBOUR_DAY, CAW_OF_THE_WILD, INVISIBLE_MAZE, HEAVY_LIFTING, GULLS_ELEVEN, COO_COO, THERMAL_EXPRESS, VAPPU_EVE, HERRING_MARKET, WEDDING_BELLS, FROZEN_HARBOUR, THE_RIVAL, NIGHT_MARKET, THE_DRONE, GRAND_FINALE, CHEESE_RUN, SAY_PIGEON, DING_DONG, TRAM_SURFING, TURF_WAR, NEW_LOOK, CONCERT_NIGHT, CHRISTMAS_MARKET, LIBRARY_RULE, KEY_TO_THE_CITY, DONT_BLOCK_MY_SUN, GOOD_BOY, SPLASH_ZONE, MAP_AND_CONE, WET_FLOOR, PIED_PIPER, HONK, SPLASH_LANDING, TUG_OF_WAR, RUSH_HOUR, STRIKE, JUKEBOX_HERO, RED_BUTTON, PEEKABOO, TABLECLOTH, SERVICE_BELL, LEAF_BLOWER, DOMINO_RALLY, CAPTAIN_GULL, HUSH_PUPPY, BLOCK_PARTY, SHOO, BREADCRUMBS, BUFFET, GRAND_OPENING, FIRE_DRILL, FISH_MARKET, GULL_PICNIC_V1, STEPS_V1, SAY_PIGEON_V1, DING_DONG_V1, TURF_WAR_V1, KEY_V1, FIRST_LIGHT_V1, STRINGS_ATTACHED_V1, MOOD_SWINGS_V1, THE_WARDEN_V1, PICNIC_LAB, SANDBOX, HAVOC_HOUR];
 applyVictims(LEVELS);
 
 
