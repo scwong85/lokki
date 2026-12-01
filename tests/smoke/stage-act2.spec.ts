@@ -48,7 +48,7 @@ test('stage 2.2 Say Pigeon!: a pose at the click ruins the photo and ticks the f
   test.setTimeout(300_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  const l = await open(page, 'a2s2');
+  const l = await open(page, 'say-pigeon-v1');
   expect(await l((x) => x.gate)).toEqual({ arc: 2, stage: 2 });
   expect(await l((x) => x.quests.quests.map((q) => q.id))).toEqual(['photos', 'caps', 'shutterbug']);
   // stand in front of the photographer's phone and keep posing until the click comes

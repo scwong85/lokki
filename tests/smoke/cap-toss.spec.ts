@@ -6,7 +6,7 @@ test('cap toss: picking the dropped cap off the floor makes the graduate chase (
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(() => localStorage.setItem('lokki-options-v1', JSON.stringify({ graphics: 'low', tutorialDone: true })));
-  await page.goto('/?level=a2s2&play');
+  await page.goto('/?level=say-pigeon-v1&play');
   await page.waitForFunction(() => (window as unknown as { __lokkiReady?: boolean }).__lokkiReady === true, null, { timeout: 120_000 });
   await page.waitForTimeout(1500);
   type Lk = { gull: { state: Record<string, unknown> }; npcs: { npcs: { role: string; x: number; z: number; mode: string; holding: number | null }[]; soakRadius: (x: number, z: number, r: number) => number }; interaction: { props: { props: { type: string; heldBy: number | null; carried: boolean; cur: { p: { x: number; z: number } } }[] }; carried: { type: string } | null }; quests: { quests: { id: string; objectives: { done: boolean }[] }[] } };

@@ -216,7 +216,7 @@ describe('photos: who is in the picture', () => {
 
 describe('stage 2.2 class: panic spreads', () => {
   it('a splat on one photographer reaches at least two others', () => {
-    const def = LEVELS.find((l) => l.id === 'a2s2')!;
+    const def = LEVELS.find((l) => l.id === 'say-pigeon-v1')!;
     const { npcs, run } = setup(def.extraTourists!.map((t) => ({ ...t })));
     const src = npcs.npcs.find((n) => n.role === 'selfie')!;
     (npcs as unknown as { pending: NpcEvent[] }).pending.push({ type: 'panic', npc: src });
@@ -250,7 +250,7 @@ describe('the graduate who dropped his cap', () => {
 
 describe('stage 2.2 graduate really runs after the thief (the real cast)', () => {
   it('knocked down by a dive, his cap taken off the floor, he chases the gull across the square', () => {
-    const def = LEVELS.find((l) => l.id === 'a2s2')!;
+    const def = LEVELS.find((l) => l.id === 'say-pigeon-v1')!;
     const { npcs } = setup(def.extraTourists!.map((t) => ({ ...t })));
     const grad = npcs.npcs.find((n) => n.role === 'graduate')!;
     const capId = grad.holding!;
