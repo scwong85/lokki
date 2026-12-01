@@ -92,7 +92,7 @@ const diveReview = new DiveReview();
 /** After a setback, P flies the gull back to the row (M120). */
 let backOffer: { x: number; z: number; until: number } | null = null;
 let compassShown = false;
-import { waitLine } from './gameplay/waits';
+import { waitLine, bellIn } from './gameplay/waits';
 import { playtestReport } from './gameplay/report';
 import { rowCount } from './gameplay/collection';
 import { ResumeStore, applyResume, captureResume, resumeSummary, type ResumeData } from './gameplay/resume';
@@ -3485,7 +3485,7 @@ startLoop({
     // the waits line (M120): only for the waits a stage's to-dos depend on
     {
       const ferry = timetable && (level.reactions ?? []).some((r) => r.on === 'ferryIn') ? timetable.nextIn('ferry') : null;
-      const line = levelCleared ? '' : waitLine({ ferry, lunch: defense?.lunchIn() ?? null, tram: tram && level.district === 'senaatintori' && level.arc !== undefined ? tram.arrivesIn() : null });
+      const line = levelCleared ? '' : waitLine({ ferry, lunch: defense?.lunchIn() ?? null, tram: tram && level.district === 'senaatintori' && level.arc !== undefined ? tram.arrivesIn() : null, bell: level.bells && level.arc !== undefined ? (bellLeft > 0 ? 0 : bellIn(bellClock, level.bells.first, level.bells.every)) : null });
       waitsEl.hidden = !line;
       if (line && waitsEl.textContent !== line) waitsEl.textContent = line;
     }
