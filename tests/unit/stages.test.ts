@@ -261,8 +261,9 @@ describe('Act 2 stage 2.5 The Key to the City (the end of Senaatintori)', () => 
     expect(def.requires).toBe('a2s4');
     expect(def.reward).toBe('pigeons');
     expect(def.tram && def.pigeons && def.bells && def.quiet && def.quietBreaks).toBeTruthy();
-    expect(setup('a2s5', true).main).toEqual(['ceremony', 'shhh', 'screen', 'ceremonyPincer', 'duoConcert']);
-    const ceremony = setup('a2s5').quests.find((q) => q.id === 'ceremony')!;
+    expect(setup('a2s5', true).main).toEqual(['picnic', 'encore', 'ceremonyPincer', 'duoConcert']);
+    expect(setup('key-v1', true).main).toEqual(['ceremony', 'shhh', 'screen', 'ceremonyPincer', 'duoConcert']);
+    const ceremony = setup('key-v1').quests.find((q) => q.id === 'ceremony')!;
     expect(ceremony.objectives.map((o) => o.event)).toEqual(['pigeonsFriends', 'pose:any', 'bell', 'grab:key', 'keyNest']);
     expect(setup('a2s5').triggers.some((t) => 'event' in t && t.event === 'keyNest')).toBe(true);
   });

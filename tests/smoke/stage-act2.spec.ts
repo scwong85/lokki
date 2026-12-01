@@ -89,7 +89,7 @@ test('stage 2.5 The Key to the City: all the pieces are in the square', async ({
   test.setTimeout(240_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  const l = await open(page, 'a2s5');
+  const l = await open(page, 'key-v1');
   expect(await l((x) => x.gate)).toEqual({ arc: 2, stage: 5 });
   expect(await l((x) => x.quests.quests.map((q) => q.id))).toEqual(['ceremony', 'shhh', 'screen']);
   const have = await l((x) => { const k = x as unknown as { gang: unknown; tram: unknown; bell: unknown; npcs: { npcs: { role: string }[] } }; return { gang: !!k.gang, tram: !!k.tram, roles: [...new Set(k.npcs.npcs.map((n) => n.role))].sort() }; });

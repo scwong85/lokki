@@ -25,7 +25,7 @@ test('stage 2.5: the conductor stands on the stage, and carrying the baton round
   test.setTimeout(400_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await open(page, 'level=a2s5');
+  await open(page, 'level=key-v1');
   expect(await lk(page, (l) => l.npcs.npcs.find((n) => n.role === 'conductor')!.y)).toBeGreaterThan(0.9);
   // the earlier steps of the chain
   await lk(page, (l) => { for (let i = 0; i < 3; i++) l.quests.onEvent('photobomb'); l.quests.onEvent('mimicQuiet'); return 0; });

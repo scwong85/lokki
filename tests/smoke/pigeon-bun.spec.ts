@@ -6,7 +6,7 @@ test('stage 2.5 (real flow): snatch the student\'s bun, drop it by the statue, t
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(() => localStorage.setItem('lokki-options-v1', JSON.stringify({ graphics: 'low', tutorialDone: true })));
-  await page.goto('/?level=a2s5&play');
+  await page.goto('/?level=key-v1&play');
   await page.waitForFunction(() => (window as unknown as { __lokkiReady?: boolean }).__lokkiReady === true, null, { timeout: 120_000 });
   type Lk = { gull: { state: Record<string, unknown> }; npcs: { npcs: { role: string; x: number; z: number; handAngle: number; holding: number | null; holdType: string | null }[] }; interaction: { carried: { type: string } | null }; gang: { mode: string } };
   await page.evaluate(() => {
@@ -29,7 +29,7 @@ test('stage 2.5: a bun by the statue befriends the pigeons, and there is a bun t
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(() => localStorage.setItem('lokki-options-v1', JSON.stringify({ graphics: 'low', tutorialDone: true })));
-  await page.goto('/?level=a2s5&play');
+  await page.goto('/?level=key-v1&play');
   await page.waitForFunction(() => (window as unknown as { __lokkiReady?: boolean }).__lokkiReady === true, null, { timeout: 120_000 });
   type Lk = {
     interaction: { props: { props: { type: string; heldBy: number | null }[]; spawn(s: object): unknown } };
@@ -52,7 +52,7 @@ test('stage 2.5 with Pigeon Diplomacy (friends from the start): a bun still wins
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(() => localStorage.setItem('lokki-options-v1', JSON.stringify({ graphics: 'low', tutorialDone: true })));
-  await page.goto('/?level=a2s5&play');
+  await page.goto('/?level=key-v1&play');
   await page.waitForFunction(() => (window as unknown as { __lokkiReady?: boolean }).__lokkiReady === true, null, { timeout: 120_000 });
   type Lk = {
     skills: { unlock(id: string): unknown };
@@ -61,7 +61,7 @@ test('stage 2.5 with Pigeon Diplomacy (friends from the start): a bun still wins
     quests: { quests: { id: string; objectives: { id: string; done: boolean }[] }[] };
     gang: { mode: string };
   };
-  await page.evaluate(() => { const l = (window as unknown as { __lokki: Lk }).__lokki; l.skills.unlock('pigeons'); l.loadLevel('a2s5'); });
+  await page.evaluate(() => { const l = (window as unknown as { __lokki: Lk }).__lokki; l.skills.unlock('pigeons'); l.loadLevel('key-v1'); });
   expect(await page.evaluate(() => (window as unknown as { __lokki: Lk }).__lokki.gang.mode)).toBe('friends');
   await page.evaluate(() => (window as unknown as { __lokki: Lk }).__lokki.interaction.props.spawn({ type: 'bun', x: -156.5, y: 0.4, z: -296.5 }));
   await expect.poll(() => page.evaluate(() => (window as unknown as { __lokki: Lk }).__lokki.quests.quests.find((q) => q.id === 'ceremony')!.objectives.find((o) => o.id === 'pigeons')!.done), { timeout: 60_000, intervals: [500] }).toBe(true);
