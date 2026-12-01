@@ -253,6 +253,7 @@ Each milestone ends with: a playable hosted/local build, a `docs/milestones/Mx.m
 - [ ] M118 Playtest fixes: Bottle Service, courses that open early, a softer 1.3 (built on `m118-playtest-fixes`, merged)
 - [ ] M115 to M117 Act 1 on the new formula: 1.3 Market Day Heist, 1.4 One Bad Afternoon, 1.5 The Warden, old chains moved across the map (built on `m115-act1-v2`)
 - [ ] M114 Stage 1.1 First Light, version two: Breakfast on the Roof, four rows in two courses (built on `m114-first-light-v2`)
+- [ ] M134 Stage 2.4 Turf War, version two: the Factions, win the pigeons and betray them, the cap at the east end (built on `m134-turf-war`)
 - [ ] M133 Stage 2.3 Ding Dong, version two: the Clock, rows tied to the bell and the tram, the bell on the waits line (built on `m133-ding-dong`)
 - [ ] M132 Stage 2.2 Say Pigeon!, version two: the Album, six photographers each ruined their own way (built on `m132-say-pigeon`)
 - [ ] M131 Senate Square: the tram brings people, a waits line for the tram, street furniture and walkers (built on `m131-senate-timetable`)
@@ -539,6 +540,9 @@ Six photographers round Senate Square, three courses of two; pose, photobomb or 
 
 ### M133 — Stage 2.3 Ding Dong, version two (M)
 Six rows tied to the bell and the tram ticks, a bell countdown on the waits line, then the Noon Strike chain. The first version stays in the Playground. Details: `docs/milestones/M133.md`. Plan: `docs/design/ding-dong.md`.
+
+### M134 — Stage 2.4 Turf War, version two (M)
+Six rows on both sides of the Pigeon Gang's turf, the cap puzzle moved to the east end, and a peace finale. The first version stays in the Playground. Details: `docs/milestones/M134.md`. Plan: `docs/design/turf-war.md`.
 
 ### After M63 (backlog)
  Tablecloth yank, prank button, hide and BOO and the rest of the slate (`docs/design/mischief-mechanics.md`), then convert the stall-chain levels to the new toys.
