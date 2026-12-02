@@ -335,6 +335,8 @@ function enter(n: Npc, mode: NpcMode): void {
   n.mode = mode;
   n.t = 0;
   n.targetX = n.targetZ = null;
+  n.goalD = Infinity;
+  n.stuckT = 0;
 }
 
 /** Walk/turn towards a point. Returns true while moving. */
@@ -668,6 +670,24 @@ export function stepNpc(n: Npc, g: GullInfo, noises: readonly Noise[], dt: numbe
         const gd = Math.hypot(n.goal.x - n.x, n.goal.z - n.z);
         if (n.goalRef !== n.goal) { n.goalRef = n.goal; n.goalD = Infinity; n.stuckT = 0; }
         if (gd < n.goalD - 0.05) { n.goalD = gd; n.stuckT = 0; } else n.stuckT += dt;
+      }
+      if (!n.goal) {
+        // a free walker pushing against a statue or a wall for a few seconds picks another way (or gives up the errand)
+        const td = Math.hypot(tx - n.x, tz - n.z);
+        if (td < n.goalD - 0.05) { n.goalD = td; n.stuckT = 0; } else n.stuckT += dt;
+        if (n.stuckT > 2.5) {
+          n.goalD = Infinity;
+          n.stuckT = 0;
+          if (n.stop) {
+            n.stop = null;
+            enter(n, 'idle');
+            n.nextT = ctx.rng.range(0.5, 1.5);
+          } else {
+            n.heading += ctx.rng.range(1.5, 4.5);
+            pickWanderTarget(n, ctx);
+          }
+          break;
+        }
       }
       if (n.goal && (Math.hypot(n.goal.x - n.x, n.goal.z - n.z) < 2 || (n.stuckT > t.stuckSeconds.value && Math.hypot(n.goal.x - n.x, n.goal.z - n.z) < t.stuckRange.value))) {
         ev.push({ type: 'arrived', npc: n, goal: n.goal.name });

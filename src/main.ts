@@ -639,6 +639,7 @@ function runReactions(event: string): void {
     if (r.mood) npcs?.moodRole(r.mood.role, r.mood.mood);
     if (r.send) npcs?.sendRole(r.send.role, r.send.goals, r.send.stay);
     if (r.distract) npcs?.distractRole(r.distract.role, r.distract.seconds);
+    if (r.drops) npcs?.dropRole(r.drops.role);
     if (r.oblivious) npcs?.obliviousRole(r.oblivious.role, r.oblivious.seconds);
     if (r.witness && npcs) {
       const w = r.witness;
@@ -2962,6 +2963,7 @@ function onGags(gags: GagEvent[]): void {
         audio.play('pop');
         fx('stars', g.prop.cur.p, 0.7);
         notes(quests.onEvent('tugWin'));
+        if (bellLeft > 0) notes(quests.onEvent('bellSnatch')); // a tug won under the bell counts like a snatch
         if ((g.team ?? 1) >= 2) notes(quests.onEvent('coop:tug'));
         if (g.prop.tag) notes(quests.onEvent(`tugWin:${g.prop.tag}`));
         break;

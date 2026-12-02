@@ -149,7 +149,7 @@ export const DING_DONG_V2 = stage(2, 3, {
     { on: 'grab:grannyBun', say: 'Granny: "My bun! You little..."', witness: { role: 'granny', r: 8, emote: 'anger' } },
     { on: 'grab:grannyBun2', say: 'The sister: "Not my bun too!"', witness: { role: 'granny', r: 8, emote: 'anger' } },
     { on: 'grab:bellCake', say: 'The cake is gone, and so is the gull.', witness: { role: 'picnic', r: 8, emote: 'point' } },
-    { on: 'bellPoop', mood: { role: 'granny', mood: 'angry' }, say: 'SPLAT, and nobody saw.', witness: { x: -156, z: -300, r: 30, emote: 'laugh' } },
+    { on: 'bellPoop', drops: { role: 'granny' }, mood: { role: 'granny', mood: 'angry' }, say: 'SPLAT, and nobody saw.', witness: { x: -156, z: -300, r: 30, emote: 'laugh' } },
   ],
   tourists: [],
   extraTourists: cast,
