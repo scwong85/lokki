@@ -50,3 +50,16 @@ describe('2.2 Say Pigeon! (version two)', () => {
     expect(old.gate).toEqual({ arc: 2, stage: 2 });
   });
 });
+
+describe('the "stand here" rings (M136)', () => {
+  it('each ring is inside its photographer\'s frame, so standing in it and posing works', async () => {
+    const { spot, CLASS_P, COUPLE_P, TOUR_P, BUSKER_P, BRIDE_P, GRAD_P } = await import('../../src/data/levels/sayPigeon');
+    const { inFrame } = await import('../../src/gameplay/selfie');
+    const { EMPEROR } = await import('../../src/data/levels/senate2');
+    for (const p of [CLASS_P, COUPLE_P, TOUR_P, BUSKER_P, BRIDE_P, GRAD_P]) {
+      const m = spot(p);
+      const facing = Math.atan2(-(EMPEROR.x - p.x), -(EMPEROR.z - p.z));
+      expect(inFrame(p, facing, { x: m.x, y: 1.5, z: m.z })).toBe(true);
+    }
+  });
+});
