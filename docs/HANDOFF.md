@@ -3,11 +3,9 @@
 Written 2026-11-29 from the cloud session. Read `CLAUDE.md` and `docs/PLAN.md` first (the plan is the source of truth); this file is only the current state.
 
 ## Where things are
-- `main` = everything up to M126 (latch steps), merged.
-- **Unmerged, pushed to origin (the GitHub PR tools were broken, so no PRs exist):**
-  - `m128-touch-land-act2-plan`: M128 (touch **Land** button, "Fly back" in the ☰ menu, pad **LT + Back** = fly back) and M129 (**stage 2.1 The Great Downhill**, `src/data/levels/downhill.ts`, plan `docs/design/downhill.md`; the old Steps stage lives on as the Playground level `steps-v1`). Based on `main`; includes this file.
-  - `m127-drop-polyfork`: deletes `docs/design/polyfork.md` and its tracker line (polyfork.dev was unreadable and the idea was dropped). Merge `m128` first; `docs/PLAN.md` will conflict on the tracker lines: keep both sides' lines and delete the "M125 Plan: Polyfork" line.
-- Merge by hand (`git merge --no-ff`), open PRs in the web UI, or reconnect the GitHub connector and ask for squash-merges (the usual flow: one branch + one PR per milestone `mN-short-name`).
+- `origin/main` at 73f2d64 (2026-12-02) has everything: M126 latch steps, M127 (Polyfork dropped), M128 (touch Land, fly back, pad LT + Back), M129 (stage 2.1 The Great Downhill), M130 (plan: `docs/design/recruit-gang.md`), M131 (Senate Square comes alive: tram passengers, waits line, furniture, walkers), M132 to M135 (stages 2.2 Say Pigeon!, 2.3 Ding Dong, 2.4 Turf War, 2.5 The Key to the City on the ten-minute formula, plans in `docs/design/*.md`).
+- Act 1 and Act 2 are all on the ten-minute formula; the old three-chain stages are in the Playground. None of 2.1 to 2.5 has a stake, side orders or secrets yet, and none is playtested.
+- Next planned (not built): rings engine, the Gang engine (recruits, roost, havoc cutscene) and Act 3 Esplanadi stages 3.1 to 3.5 (do not start Act 3 until the user says so).
 
 ## Run and test
 ```bash
