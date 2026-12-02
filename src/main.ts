@@ -2843,6 +2843,7 @@ function onNpcEvents(evs: NpcEvent[]): void {
           const key = `photo:${e.npc.name.toLowerCase()}`;
           notes(quests.onEvent(key));
           if (poses.length) notes(quests.onEvent(`${key}:pose`));
+          else hud.toast('Photobombed, but no pose! Press 1-4 just before the click.', 2.4);
           if (interaction.carried) notes(quests.onEvent(`${key}:carry`));
         }
         if (poses.length) {
