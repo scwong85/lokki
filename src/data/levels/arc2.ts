@@ -238,7 +238,7 @@ export const DING_DONG_STAGE = stage(2, 3, {
     { on: 'bellSnatch', say: 'A sandwich short!', sound: 'pop' },
     { on: 'tramBlocked', oblivious: { role: 'driver', seconds: 25 }, witness: { x: -150, z: -273, r: 14, emote: 'alert' } },
     { on: 'grab:lunch', witness: { x: -172, z: -273, r: 12, emote: 'laugh' }, say: 'His lunch box is empty.' },
-    { on: 'bellPoop', mood: { role: 'granny', mood: 'angry' }, say: 'SPLAT, and nobody saw.', witness: { x: -146, z: -293, r: 14, emote: 'laugh' } },
+    { on: 'bellPoop', drops: { role: 'granny' }, mood: { role: 'granny', mood: 'angry' }, say: 'SPLAT, and nobody saw.', witness: { x: -146, z: -293, r: 14, emote: 'laugh' } },
     { on: 'grab:grannyBun', say: 'Finders keepers.' },
   ],
   triggers: [],

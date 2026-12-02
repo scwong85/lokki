@@ -253,6 +253,7 @@ Each milestone ends with: a playable hosted/local build, a `docs/milestones/Mx.m
 - [ ] M118 Playtest fixes: Bottle Service, courses that open early, a softer 1.3 (built on `m118-playtest-fixes`, merged)
 - [ ] M115 to M117 Act 1 on the new formula: 1.3 Market Day Heist, 1.4 One Bad Afternoon, 1.5 The Warden, old chains moved across the map (built on `m115-act1-v2`)
 - [ ] M114 Stage 1.1 First Light, version two: Breakfast on the Roof, four rows in two courses (built on `m114-first-light-v2`)
+- [ ] M137 Act 2 playtest fixes: stuck walkers, the granny drops her bun, tugs count under the bell (built on `m137-act2-fixes`)
 - [ ] M136 Stage 2.2: "Stand here" rings in front of each photographer (built on `m136-busker-fix`)
 - [ ] M135 Stage 2.5 The Key to the City, version two: the Ceremony in three acts and an Encore; the end of Act 2 (built on `m135-key-to-the-city`)
 - [ ] M134 Stage 2.4 Turf War, version two: the Factions, win the pigeons and betray them, the cap at the east end (built on `m134-turf-war`)

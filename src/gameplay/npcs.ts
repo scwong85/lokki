@@ -1068,6 +1068,11 @@ export class NpcManager implements NpcHooks {
   }
 
   /** Make a person let go of what is in their hand (it falls to the ground). */
+  /** Everyone with this role lets go of what they hold. */
+  dropRole(role: string): void {
+    for (const n of this.npcs) if (n.role === role) this.dropHeld(n);
+  }
+
   private dropHeld(n: Npc): void {
     const prop = n.holding !== null ? this.props.byId(n.holding) : undefined;
     if (!prop) return;

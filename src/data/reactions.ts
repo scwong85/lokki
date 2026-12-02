@@ -16,6 +16,8 @@ export interface Reaction {
   distract?: { role: string; seconds: number };
   /** Everyone with this role is too busy to notice the gull for a while (so the plan can play out). */
   oblivious?: { role: string; seconds: number };
+  /** Everyone with this role drops what they hold (a splatted granny lets go of her bun). */
+  drops?: { role: string };
   /** Everyone within `r` of the point reacts with an emote (the audience). */
   witness?: { x?: number; z?: number; r: number; emote: EmoteKind; /** Centre it on the people with this role (the victim) instead of a fixed spot: the victim and everybody around them react. */ role?: string };
   /** A line shown for a moment. */
