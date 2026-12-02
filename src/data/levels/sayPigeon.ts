@@ -20,6 +20,11 @@ import { SAY_PIGEON_STAGE } from './arc2';
  */
 /** A photographer who stands at (x, z) and faces `look`. Heading: forward is (-sin h, -cos h). */
 const facing = (p: { x: number; z: number }, look: { x: number; z: number }) => Math.atan2(-(look.x - p.x), -(look.z - p.z));
+/** Where to stand for the photo: 3.5 m in front of her phone, on the line to the statue she faces (the frame is a cone that way, 7 m deep). */
+export const spot = (p: { x: number; z: number }, label = 'Stand here') => {
+  const h = facing(p, EMPEROR);
+  return { x: p.x - Math.sin(h) * 3.5, z: p.z - Math.cos(h) * 3.5, r: 3, label };
+};
 const PHOTOG = { role: 'selfie', stationary: true } as const;
 
 export const CLASS_P = at(-180, -310);
@@ -52,7 +57,7 @@ export const SAY_PIGEON_QUEST: QuestDef = {
       outcome: 'Ruin the class photo with a pose.',
       nudge: 'She counts 3, 2, 1 over her head. Be in front of her phone at the 1.',
       hint: 'Stand right in front of her phone, close, and press a pose key (1 wave, 2 laugh, 3 point, 4 facepalm) just before the click.',
-      markers: [{ ...CLASS_P, r: 5, label: 'Class photographer' }],
+      markers: [{ ...CLASS_P, r: 5, label: 'Class photographer' }, spot(CLASS_P)],
       recap: 'You waved in the class photo',
     }), event: 'photo:class:pose' },
     { ...row('couple', 'A couple\'s selfie', 'the Couple', COUPLE_P, 'a couple by the statue', 1, 'photoCouple', {
@@ -61,7 +66,7 @@ export const SAY_PIGEON_QUEST: QuestDef = {
       outcome: 'Photobomb the couple\'s selfie.',
       nudge: 'The statue is behind them. They only look at the phone.',
       hint: 'Be in front of her phone when she clicks (low and close): any gull in the frame ruins it.',
-      markers: [{ ...COUPLE_P, r: 5, label: 'The couple' }],
+      markers: [{ ...COUPLE_P, r: 5, label: 'The couple' }, spot(COUPLE_P)],
       recap: 'You flew into the couple\'s selfie',
     }), event: 'photo:couple' },
     { ...row('tour', 'A tour group', 'the Tour Guide', TOUR_P, 'a tour group far west', 2, 'photoTour', {
@@ -70,7 +75,7 @@ export const SAY_PIGEON_QUEST: QuestDef = {
       outcome: 'Ruin the tour group\'s photo with a bun in your beak.',
       nudge: 'A gull in the photo is a story. A gull with a bun is the cover.',
       hint: 'Two buns lie on a bench near her. Take one (dive on it or pick it up with E), then be in front of her phone at the click, still carrying it.',
-      markers: [{ ...BUNS, r: 3, label: 'Buns' }, { ...TOUR_P, r: 5, label: 'Tour guide' }],
+      markers: [{ ...BUNS, r: 3, label: 'Buns' }, { ...TOUR_P, r: 5, label: 'Tour guide' }, spot(TOUR_P)],
       recap: 'You posed with a bun in the tour photo',
     }), event: 'photo:tour:carry' },
     { ...row('busker', 'A fan photo', 'the Busker\'s Fan', BUSKER_P, 'a fan far east', 2, 'photoBusker', {
@@ -78,8 +83,8 @@ export const SAY_PIGEON_QUEST: QuestDef = {
       text: 'Pose in the busker fan\'s photo',
       outcome: 'Pose in the busker fan\'s photo.',
       nudge: 'She wants a photo with the busker. Give her one with you.',
-      hint: 'Stand in front of her phone and press a pose key before the click. Try a different pose from the class photo.',
-      markers: [{ ...BUSKER_P, r: 5, label: 'The fan' }],
+      hint: 'She faces west, towards the statue. Stand in the ring in front of her phone and press a pose key (1 to 4) just before the click. Try a different pose from the class photo.',
+      markers: [{ ...BUSKER_P, r: 5, label: 'The fan' }, spot(BUSKER_P)],
       recap: 'You struck a pose in the fan\'s photo',
     }), event: 'photo:busker:pose' },
     { ...row('bride', 'A wedding photo', 'the Bride\'s Photographer', BRIDE_P, 'a bride to the south-west', 3, 'photoBride', {
@@ -88,7 +93,7 @@ export const SAY_PIGEON_QUEST: QuestDef = {
       outcome: 'Photobomb the bride\'s photo.',
       nudge: 'There is one wedding album. This is the page that will be framed.',
       hint: 'Be in front of her phone when she clicks. Any gull in the frame will do.',
-      markers: [{ ...BRIDE_P, r: 5, label: 'The wedding photographer' }],
+      markers: [{ ...BRIDE_P, r: 5, label: 'The wedding photographer' }, spot(BRIDE_P)],
       recap: 'You flew through the wedding photo',
     }), event: 'photo:bride' },
     { ...row('grad', 'A graduation photo', 'the Graduate', GRAD_P, 'a graduate far south-east', 3, 'photoGrad', {
@@ -97,7 +102,7 @@ export const SAY_PIGEON_QUEST: QuestDef = {
       outcome: 'Ruin the graduation photo with his cap in your beak.',
       nudge: 'His white cap is in his hand, not on his head.',
       hint: 'Take the graduate\'s cap (dive at it), then be in front of the photographer\'s phone at the click with the cap in your beak. He will chase you.',
-      markers: [{ ...CAP_GRAD, r: 4, label: 'The graduate' }, { ...GRAD_P, r: 5, label: 'Photographer' }],
+      markers: [{ ...CAP_GRAD, r: 4, label: 'The graduate' }, { ...GRAD_P, r: 5, label: 'Photographer' }, spot(GRAD_P)],
       recap: 'You took his cap and flew through his photo',
     }), event: 'photo:grad:carry' },
   ],
