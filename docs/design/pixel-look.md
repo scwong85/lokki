@@ -1,3 +1,5 @@
+> **Update (2026-12-03):** Option 1 (the pixel look, M139) was built, judged not good, and dropped; M140 is cancelled. Option 2 continues **without pixels**: M141 (bloom, depth of field, tilt-shift, sky grading) is built, M142 (light shafts, lamp pools) is next. Sections 3 and 5 are kept for the record.
+
 # Pixel look and HD-2D-lite: plan (M138)
 
 Docs only. Nothing here is built yet. Asked for by the user: "is it possible for the art style to be cozy pixelated, or HD-2D?"

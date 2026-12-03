@@ -608,6 +608,16 @@ export const tuning = {
     saturation: p(1.08, 0.5, 1.5, 0.02), // colour boost
     tilt: p(0, 0, 3, 0.1), // tilt-shift blur at the top and bottom of the screen (0 = off)
   },
+  // the cozy look (M141): bloom, per-sky grading, depth of field and a little tilt-shift on top of the post pass
+  cozy: {
+    bloom: p(0.55, 0, 2, 0.05), // strength of the glow added back
+    bloomThreshold: p(0.78, 0.3, 1.5, 0.02), // how bright something must be to glow
+    bloomRadius: p(1.6, 0.5, 4, 0.1), // blur spread (in quarter-resolution pixels)
+    grade: p(1, 0, 1.5, 0.05), // strength of the per-sky colour grade
+    dofBlur: p(2.4, 0, 8, 0.2), // largest blur radius in pixels (0 = no depth of field)
+    dofRange: p(40, 5, 120, 1), // m around the focus that stay sharp
+    tilt: p(0.7, 0, 3, 0.1), // tilt-shift band blur
+  },
   // the Market Guard (M111): sight, whistle and curiosity
   guard: {
     whistleRange: p(14, 4, 30, 1), // m: he sees a gull carrying loot this far off (and in line of sight) and blows the whistle
