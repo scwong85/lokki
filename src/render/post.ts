@@ -27,11 +27,29 @@ uniform float pixel;
 uniform vec2 res;
 uniform float levels;
 uniform float dither;
+uniform float pixSat;
+uniform float pixContrast;
+uniform float satLevels;
+uniform float hueSteps;
 varying vec2 vUv;
 
 float lin(vec2 uv) {
   float z = texture2D(tDepth, uv).x;
   return (near * far) / (far - z * (far - near));
+}
+
+vec3 rgb2hsv(vec3 c) {
+  vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
+  vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
+  vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
+  float d = q.x - min(q.w, q.y);
+  float e = 1.0e-10;
+  return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + e)), d / (q.x + e), q.x);
+}
+vec3 hsv2rgb(vec3 c) {
+  vec4 K = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0);
+  vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www);
+  return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
 }
 
 float bayer4(vec2 p) {
@@ -70,7 +88,7 @@ void main() {
     float edge = max(max(abs(dl - d), abs(dr - d)), max(abs(du - d), abs(dd - d))) / max(d, 1.0);
     float fade = 1.0 - smoothstep(250.0, 700.0, d); // no lines on the far haze
     float e = smoothstep(threshold, threshold * 2.5, edge) * outline * fade;
-    c = mix(c, ink * c * 1.4, e);
+    c = mix(c, pixel > 0.5 ? ink * 0.5 : ink * c * 1.4, e); // pixel art: a clearly dark line
   }
   float l = dot(c, vec3(0.299, 0.587, 0.114));
   c = mix(vec3(l), c, saturation);
@@ -80,10 +98,16 @@ void main() {
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   if (pixel > 0.5) {
-    // the pixel look: a few colour steps per channel, with an ordered dither between them (in internal pixels)
-    float n = max(levels, 2.0) - 1.0;
+    // the pixel look: flat, clean colour. Boost and contrast first, then snap hue, saturation and value to a few steps
+    // (hue steps keep greys grey, so a warm pavement does not turn pink), with an optional light dither on the value.
+    vec3 h = rgb2hsv(clamp((gl_FragColor.rgb - 0.5) * pixContrast + 0.5, 0.0, 1.0));
     float t = (bayer4(vUv * res) - 0.5) * dither;
-    gl_FragColor.rgb = clamp(floor(gl_FragColor.rgb * n + 0.5 + t) / n, 0.0, 1.0);
+    float n = max(levels, 2.0) - 1.0;
+    float ns = max(satLevels, 2.0) - 1.0;
+    h.z = clamp(floor(h.z * n + 0.5 + t) / n, 0.0, 1.0);
+    h.y = clamp(floor(clamp(h.y * pixSat, 0.0, 1.0) * ns + 0.5) / ns, 0.0, 1.0);
+    h.x = fract(floor(h.x * hueSteps + 0.5) / hueSteps);
+    gl_FragColor.rgb = hsv2rgb(h);
   }
 }
 `;
@@ -128,6 +152,10 @@ export class Post {
         res: { value: new THREE.Vector2(1, 1) },
         levels: { value: 8 },
         dither: { value: 0 },
+        pixSat: { value: 1 },
+        pixContrast: { value: 1 },
+        satLevels: { value: 6 },
+        hueSteps: { value: 36 },
       },
     });
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat);
@@ -174,6 +202,10 @@ export class Post {
       u.tilt.value = 0;
       u.levels.value = tuning.pixel.levels.value;
       u.dither.value = tuning.pixel.dither.value;
+      u.pixSat.value = tuning.pixel.saturation.value;
+      u.pixContrast.value = tuning.pixel.contrast.value;
+      u.satLevels.value = tuning.pixel.satLevels.value;
+      u.hueSteps.value = tuning.pixel.hueSteps.value;
     } else {
       u.tColor.value = this.target.texture;
       u.tDepth.value = this.target.depthTexture;
