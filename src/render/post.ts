@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { tuning } from '../core/tuning';
+import { internalSize } from './pixelMath';
 
 /** The post look is only for the high preset, and only when the player has it switched on. */
 export const postActive = (graphics: 'low' | 'high', inkLook: boolean): boolean => graphics === 'high' && inkLook && tuning.post.enabled.value > 0.5;
@@ -22,11 +23,27 @@ uniform float vignette;
 uniform float tilt;
 uniform float saturation;
 uniform vec3 ink;
+uniform float pixel;
+uniform vec2 res;
+uniform float levels;
+uniform float dither;
 varying vec2 vUv;
 
 float lin(vec2 uv) {
   float z = texture2D(tDepth, uv).x;
   return (near * far) / (far - z * (far - near));
+}
+
+float bayer4(vec2 p) {
+  vec2 q = mod(floor(p), 4.0);
+  float i = q.y * 4.0 + q.x;
+  // 4x4 ordered-dither matrix (same as pixelMath.ts)
+  float m[16];
+  m[0] = 0.0; m[1] = 8.0; m[2] = 2.0; m[3] = 10.0; m[4] = 12.0; m[5] = 4.0; m[6] = 14.0; m[7] = 6.0;
+  m[8] = 3.0; m[9] = 11.0; m[10] = 1.0; m[11] = 9.0; m[12] = 15.0; m[13] = 7.0; m[14] = 13.0; m[15] = 5.0;
+  float v = 0.0;
+  for (int k = 0; k < 16; k++) if (float(k) == i) v = m[k];
+  return (v + 0.5) / 16.0;
 }
 
 void main() {
@@ -62,6 +79,12 @@ void main() {
   gl_FragColor = vec4(c, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
+  if (pixel > 0.5) {
+    // the pixel look: a few colour steps per channel, with an ordered dither between them (in internal pixels)
+    float n = max(levels, 2.0) - 1.0;
+    float t = (bayer4(vUv * res) - 0.5) * dither;
+    gl_FragColor.rgb = clamp(floor(gl_FragColor.rgb * n + 0.5 + t) / n, 0.0, 1.0);
+  }
 }
 `;
 
@@ -71,6 +94,8 @@ void main() {
  */
 export class Post {
   private target: THREE.WebGLRenderTarget;
+  /** The low-resolution target of the pixel look: nearest filtering, no multisampling. */
+  private pixTarget: THREE.WebGLRenderTarget;
   private mat: THREE.ShaderMaterial;
   private quad: THREE.Mesh;
   private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -79,6 +104,8 @@ export class Post {
   constructor(private renderer: THREE.WebGLRenderer) {
     this.target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
     this.target.depthTexture = new THREE.DepthTexture(4, 4);
+    this.pixTarget = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 0, magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter, generateMipmaps: false });
+    this.pixTarget.depthTexture = new THREE.DepthTexture(4, 4);
     this.mat = new THREE.ShaderMaterial({
       vertexShader: VERT,
       fragmentShader: FRAG,
@@ -97,6 +124,10 @@ export class Post {
         tilt: { value: 0 },
         saturation: { value: 1 },
         ink: { value: new THREE.Color(0x4a3a6a) },
+        pixel: { value: 0 },
+        res: { value: new THREE.Vector2(1, 1) },
+        levels: { value: 8 },
+        dither: { value: 0 },
       },
     });
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat);
@@ -110,7 +141,15 @@ export class Post {
     this.mat.uniforms.texel.value.set(1 / size.x, 1 / size.y);
   }
 
-  render(scene: THREE.Scene, camera: THREE.PerspectiveCamera): void {
+  /** Size the pixel target for the current screen and line count (cheap: only reallocates when it changes). */
+  private sizePixel(): void {
+    const buf = this.renderer.getDrawingBufferSize(new THREE.Vector2());
+    const sz = internalSize(buf.x, buf.y, tuning.pixel.height.value);
+    if (this.pixTarget.width !== sz.w || this.pixTarget.height !== sz.h) this.pixTarget.setSize(sz.w, sz.h);
+    this.mat.uniforms.res.value.set(sz.w, sz.h);
+  }
+
+  render(scene: THREE.Scene, camera: THREE.PerspectiveCamera, pixel = false): void {
     const r = this.renderer;
     const p = tuning.post;
     const u = this.mat.uniforms;
@@ -122,9 +161,28 @@ export class Post {
     u.vignette.value = p.vignette.value;
     u.tilt.value = p.tilt.value;
     u.saturation.value = p.saturation.value;
+    u.pixel.value = pixel ? 1 : 0;
+    let target = this.target;
+    if (pixel) {
+      this.sizePixel();
+      target = this.pixTarget;
+      u.tColor.value = target.texture;
+      u.tDepth.value = target.depthTexture;
+      u.texel.value.set(1 / target.width, 1 / target.height);
+      u.outline.value = tuning.pixel.outline.value;
+      u.width.value = 1; // one internal pixel
+      u.tilt.value = 0;
+      u.levels.value = tuning.pixel.levels.value;
+      u.dither.value = tuning.pixel.dither.value;
+    } else {
+      u.tColor.value = this.target.texture;
+      u.tDepth.value = this.target.depthTexture;
+      const size = r.getDrawingBufferSize(new THREE.Vector2());
+      u.texel.value.set(1 / size.x, 1 / size.y);
+    }
     r.info.autoReset = false;
     r.info.reset();
-    r.setRenderTarget(this.target);
+    r.setRenderTarget(target);
     r.render(scene, camera);
     r.setRenderTarget(null);
     r.render(this.scene, this.cam);
@@ -137,8 +195,13 @@ export class Post {
 
   dispose(): void {
     this.target.dispose();
+    this.pixTarget.dispose();
+    this.pixTarget.depthTexture?.dispose();
     this.target.depthTexture?.dispose();
     this.mat.dispose();
     this.quad.geometry.dispose();
   }
 }
+
+/** The pixel look is on when the player chose it (or `?look=pixel`), on either graphics preset. */
+export const pixelActive = (look: 'pastel' | 'pixel'): boolean => look === 'pixel';

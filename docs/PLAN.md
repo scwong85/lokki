@@ -253,6 +253,7 @@ Each milestone ends with: a playable hosted/local build, a `docs/milestones/Mx.m
 - [ ] M118 Playtest fixes: Bottle Service, courses that open early, a softer 1.3 (built on `m118-playtest-fixes`, merged)
 - [ ] M115 to M117 Act 1 on the new formula: 1.3 Market Day Heist, 1.4 One Bad Afternoon, 1.5 The Warden, old chains moved across the map (built on `m115-act1-v2`)
 - [ ] M114 Stage 1.1 First Light, version two: Breakfast on the Roof, four rows in two courses (built on `m114-first-light-v2`)
+- [ ] M139 Pixel look core: Options Look, low-res nearest-neighbour target, posterise and dither (built on `m139-pixel-look`)
 - [ ] M138 Plan: pixel look and HD-2D-lite, M139 to M142 (`docs/design/pixel-look.md`; built on `m138-pixel-look-plan`)
 - [ ] M137 Act 2 playtest fixes: stuck walkers, the granny drops her bun, tugs count under the bell (built on `m137-act2-fixes`)
 - [ ] M136 Stage 2.2: "Stand here" rings in front of each photographer (built on `m136-busker-fix`)
@@ -553,6 +554,9 @@ Six ceremony rows in three acts, then the Encore; the end of Act 2. The first ve
 
 ### M138 — Plan: pixel look and HD-2D-lite (S)
 Docs only. Option 1, a low-resolution nearest-neighbour pixel look with posterise, dither and the ink outline (M139 core, M140 polish: camera snap, overlay markers, district palettes); Option 2, HD-2D-lite with bloom, per-sky grading, depth of field, tilt-shift, light shafts and lamp pools (M141, M142); no sprite bake (M143 dropped). Decisions: 540 lines by default, pixel is opt-in from Options. Details: `docs/design/pixel-look.md`.
+
+### M139 — Pixel look core (M)
+Options → Look: Pixel, the scene drawn at 540 lines and scaled up with nearest sampling, 16 colour steps with a light dither, one-pixel ink outline, on both presets. Details: `docs/milestones/M139.md`. Plan: `docs/design/pixel-look.md`.
 
 ### After M63 (backlog)
  Tablecloth yank, prank button, hide and BOO and the rest of the slate (`docs/design/mischief-mechanics.md`), then convert the stall-chain levels to the new toys.

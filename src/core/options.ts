@@ -6,6 +6,9 @@ import { HINT_MODES, type HintMode } from '../gameplay/hintLadder';
 import { HIGHLIGHTS, type Highlight } from '../gameplay/itemGlow';
 import { HUD_MODES, type HudMode } from '../ui/hudMode';
 
+export type Look = 'pastel' | 'pixel';
+export const LOOKS: Look[] = ['pastel', 'pixel'];
+
 export interface Options {
   version: 1;
   master: number;
@@ -20,6 +23,10 @@ export interface Options {
   graphics: 'high' | 'low';
   /** Ink outline and soft look on top of high graphics. */
   inkLook: boolean;
+  /** The look of the picture: the pastel 3D look (default) or the chunky pixel look (M139). */
+  look: Look;
+  /** Pixel look: lines of the internal picture. */
+  pixelHeight: number;
   /** Sparkle on loose items: off, subtle or strong. */
   highlight: Highlight;
   /** How hints come: gradually (the default), all at once, or only when asked (J). */
@@ -52,6 +59,8 @@ export const defaultOptions = (): Options => ({
   tutorialDone: false,
   graphics: 'high',
   inkLook: true,
+  look: 'pastel',
+  pixelHeight: 540,
   highlight: 'subtle',
   hints: 'ladder',
   hud: 'full',
@@ -75,6 +84,7 @@ const RANGES = {
   touchLook: [0.5, 6],
   fov: [60, 100],
   camDistance: [4, 12],
+  pixelHeight: [180, 720],
 } as const;
 
 const clampNum = (v: unknown, lo: number, hi: number, fallback: number): number =>
@@ -89,6 +99,7 @@ export function sanitizeOptions(raw: unknown, base: Options = defaultOptions()):
   o.tutorialDone = r.tutorialDone === true;
   o.graphics = r.graphics === 'low' ? 'low' : 'high';
   o.inkLook = r.inkLook !== false;
+  o.look = LOOKS.includes(r.look as Look) ? (r.look as Look) : 'pastel';
   o.hints = HINT_MODES.includes(r.hints as HintMode) ? (r.hints as HintMode) : 'ladder';
   o.highlight = HIGHLIGHTS.includes(r.highlight as Highlight) ? (r.highlight as Highlight) : 'subtle';
   o.touchHand = r.touchHand === 'left' ? 'left' : 'right';
@@ -111,6 +122,7 @@ export function applyOptions(o: Options): void {
   tuning.touch.lookScale.value = o.touchLook;
   tuning.camera.fov.value = o.fov;
   tuning.camera.distance.value = o.camDistance;
+  tuning.pixel.height.value = o.pixelHeight;
   comfort.mods = COMFORT[o.comfort];
   comfort.invertY = o.invertY;
   comfort.smoothSteer = o.smoothSteer;
@@ -156,7 +168,7 @@ function defaultStorage(): StorageLike | null {
   }
 }
 
-export const OPTION_SLIDERS: { key: 'master' | 'music' | 'sfx' | 'sensitivity' | 'shake' | 'touchLook' | 'fov' | 'camDistance'; label: string; min: number; max: number; step: number; touchOnly?: boolean }[] = [
+export const OPTION_SLIDERS: { key: 'master' | 'music' | 'sfx' | 'sensitivity' | 'shake' | 'touchLook' | 'fov' | 'camDistance' | 'pixelHeight'; label: string; min: number; max: number; step: number; touchOnly?: boolean }[] = [
   { key: 'master', label: 'Volume', min: 0, max: 1, step: 0.05 },
   { key: 'music', label: 'Music', min: 0, max: 1, step: 0.05 },
   { key: 'sfx', label: 'Sound effects', min: 0, max: 1, step: 0.05 },
@@ -164,5 +176,6 @@ export const OPTION_SLIDERS: { key: 'master' | 'music' | 'sfx' | 'sensitivity' |
   { key: 'shake', label: 'Screen shake', min: 0, max: 1, step: 0.1 },
   { key: 'fov', label: 'Field of view', min: 60, max: 100, step: 1 },
   { key: 'camDistance', label: 'Camera distance', min: 4, max: 12, step: 0.5 },
+  { key: 'pixelHeight', label: 'Pixel look: lines (fewer = chunkier)', min: 180, max: 720, step: 10 },
   { key: 'touchLook', label: 'Touch look speed', min: 0.5, max: 6, step: 0.1, touchOnly: true },
 ];

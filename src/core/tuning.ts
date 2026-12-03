@@ -608,6 +608,13 @@ export const tuning = {
     saturation: p(1.08, 0.5, 1.5, 0.02), // colour boost
     tilt: p(0, 0, 3, 0.1), // tilt-shift blur at the top and bottom of the screen (0 = off)
   },
+  // the pixel look (M139): the scene drawn at a low resolution and scaled up with nearest-neighbour sampling
+  pixel: {
+    height: p(540, 180, 720, 10), // lines of the internal picture (fewer = chunkier); rounded to a whole-number scale of the screen
+    levels: p(16, 3, 32, 1), // colour steps per channel
+    dither: p(0.25, 0, 1, 0.05), // ordered dither between the colour steps
+    outline: p(0.8, 0, 1, 0.05), // ink outline strength (one internal pixel wide)
+  },
   // the Market Guard (M111): sight, whistle and curiosity
   guard: {
     whistleRange: p(14, 4, 30, 1), // m: he sees a gull carrying loot this far off (and in line of sight) and blows the whistle

@@ -147,12 +147,14 @@ import { wantsTouch } from './core/touchMath';
 import { HUD_NAMES, hudFlags, nextHudMode, type HudMode } from './ui/hudMode';
 import { SkillsPanel, skinProgress } from './ui/skillsPanel';
 import { RunHud } from './ui/runHud';
-import { Post, postActive } from './render/post';
+import { Post, postActive, pixelActive } from './render/post';
 
 const app = document.getElementById('app')!;
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
+const urlLook = (() => { const v = new URLSearchParams(location.search).get('look'); return v === 'pixel' || v === 'pastel' ? v : null; })();
+const urlLines = Number(new URLSearchParams(location.search).get('lines'));
 const post = new Post(renderer);
 post.resize();
 app.appendChild(renderer.domElement);
@@ -419,6 +421,7 @@ const firstVisit = !optStore.has();
 const options = optStore.load();
 if (touch && firstVisit) options.graphics = 'low'; // phones start on the fast preset (switch in Options)
 applyOptions(options);
+if (urlLines >= 120 && urlLines <= 1080) tuning.pixel.height.value = urlLines; // ?lines=400 for screenshots
 touchControls?.setHand(options.touchHand);
 graphics.apply(options.graphics);
 post.resize();
@@ -3601,7 +3604,8 @@ startLoop({
       rippleT = Math.hypot(s.vx, s.vz) > 0.4 ? 0.45 : 1.6; // paddling makes more rings than floating
       ripples.add(s.x, s.z, 0.8);
     }
-    if (postActive(graphics.level, options.inkLook)) post.render(scene, cam.camera);
+    if (pixelActive(urlLook ?? options.look)) post.render(scene, cam.camera, true);
+    else if (postActive(graphics.level, options.inkLook)) post.render(scene, cam.camera);
     else {
       post.release();
       renderer.render(scene, cam.camera);
