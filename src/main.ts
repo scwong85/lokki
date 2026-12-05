@@ -81,7 +81,9 @@ import { Outro, outroCamera, planRun, yawFor } from './gameplay/outro';
 import { distanceGain } from './core/spatial';
 import { TapHold } from './gameplay/tapHold';
 import { comfort, followYawStep, FOLLOW_RATE, LookSmoother, smoothAxis, vignetteAmount } from './core/comfort';
-import { activeMarkers } from './gameplay/questMarkers';
+import { activeMarkers, openEvents } from './gameplay/questMarkers';
+import { RingRun, ringQuestEvents } from './gameplay/rings';
+import { RingView } from './render/rings';
 import type { Marker, QuestDef } from './data/quests';
 import { MarkerPool } from './render/markers';
 import { ladderSteps } from './gameplay/hintLadder';
@@ -408,7 +410,7 @@ document.addEventListener('visibilitychange', () => {
     input.releaseVirtual();
   }
 });
-(window as unknown as { __lokki: unknown }).__lokki = { scene, gull, cam, world, interaction, npcs, quests, get defense() { return defense; }, get kalle() { return kalleView?.kalle ?? null; }, noise, heat, triggers, stats, notes, skills, abilities, runTimer, flock, music, musicDirector, store, players, PeerLink, startSession, get net() { return net; }, get level() { return level.id; }, get quiet() { return { clock: quietClock, left: quietLeft }; }, get sunbathers() { return sunbathers; }, get dogs() { return dogs.map((d) => d.dog); }, get sprinklers() { return sprinklers; }, get render() { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; }, get sky() { return sky; }, get polaroids() { return polaroids; }, get gate() { return gate; }, applyGates, get hidden() { return hiddenNow(gull.state); }, get playtest() { return playtest; }, strikePose: (k: string) => strikePose(players[0], k), photoPoses, get switches() { return level.switches ?? []; }, peckNow: () => { const sw = switchNear(gull.state); if (sw) peck(sw, players[0]); return !!sw; }, get tugProgress() { return interaction.tugProgress(0); }, get audio() { return audio; }, honkNow: () => honk(players[0]), cannonballAt: (x: number, z: number, impact: number) => cannonball(x, z, impact), ringBell, get outro() { return outro; }, finishLevelNow: () => checkLevelDone(), skies: SKIES, get havoc() { return havoc; }, get runLog() { return runLog; }, get emotes() { return emotes; }, get puffs() { return puffs; }, get passes() { return passes; }, get tangle() { return tangle; }, get tram() { return tram; }, get gang() { return gang; }, get rowTimes() { return rowTimes; }, tuning, get race() { return race; }, get raid() { return raid; }, get picnicGuests() { return guests; }, get timetable() { return timetable; }, get flyover() { return flyover; }, copyReport: () => buildReport(), get bell() { return { clock: bellClock, left: bellLeft }; }, loadLevel, snapshot: () => captureSnapshot(), saveData: () => save, restartLevel };
+(window as unknown as { __lokki: unknown }).__lokki = { scene, gull, cam, world, interaction, npcs, quests, get defense() { return defense; }, get kalle() { return kalleView?.kalle ?? null; }, noise, heat, triggers, stats, notes, skills, abilities, runTimer, flock, music, musicDirector, store, players, PeerLink, startSession, get net() { return net; }, get level() { return level.id; }, get quiet() { return { clock: quietClock, left: quietLeft }; }, get sunbathers() { return sunbathers; }, get dogs() { return dogs.map((d) => d.dog); }, get sprinklers() { return sprinklers; }, get render() { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; }, get sky() { return sky; }, get polaroids() { return polaroids; }, get gate() { return gate; }, applyGates, get hidden() { return hiddenNow(gull.state); }, get playtest() { return playtest; }, strikePose: (k: string) => strikePose(players[0], k), photoPoses, get switches() { return level.switches ?? []; }, peckNow: () => { const sw = switchNear(gull.state); if (sw) peck(sw, players[0]); return !!sw; }, get tugProgress() { return interaction.tugProgress(0); }, get audio() { return audio; }, honkNow: () => honk(players[0]), cannonballAt: (x: number, z: number, impact: number) => cannonball(x, z, impact), ringBell, get outro() { return outro; }, finishLevelNow: () => checkLevelDone(), skies: SKIES, get havoc() { return havoc; }, get runLog() { return runLog; }, get emotes() { return emotes; }, get puffs() { return puffs; }, get passes() { return passes; }, get tangle() { return tangle; }, get tram() { return tram; }, get gang() { return gang; }, get rowTimes() { return rowTimes; }, get rings() { return ringRuns; }, tuning, get race() { return race; }, get raid() { return raid; }, get picnicGuests() { return guests; }, get timetable() { return timetable; }, get flyover() { return flyover; }, copyReport: () => buildReport(), get bell() { return { clock: bellClock, left: bellLeft }; }, loadLevel, snapshot: () => captureSnapshot(), saveData: () => save, restartLevel };
 const debug = new DebugPanel(document.body);
 debug.addButton('Reset saved progress', () => {
   store.clear();
@@ -1454,6 +1456,61 @@ let flockView: PigeonView | null = null;
 const flockGang = { mode: 'guarding', def: { x: 0, z: 0, y: 0, ring: 2.2 } } as unknown as PigeonGang;
 /** Quest tags of the items delivered to the picnic, in order (the raid takes the last one). */
 const delivered: string[] = [];
+/** The ring courses of this level (M145): hoops to fly through in order. */
+const ringView = new RingView();
+scene.add(ringView.group);
+let ringRuns: RingRun[] = [];
+const ringPrev = new Map<number, { x: number; y: number; z: number }>();
+/** When a finished or lost run starts again. */
+const ringResetAt = new Map<string, number>();
+function setupRings(): void {
+  ringRuns = (level.rings ?? []).map((d) => new RingRun(d));
+  ringView.set(ringRuns);
+  ringPrev.clear();
+  ringResetAt.clear();
+}
+let ringOpen = new Set<string>();
+const ringShown = (id: string): boolean => !!ringRuns.find((r) => r.def.id === id)?.def.always || ringOpen.has(`rings:${id}`) || ringOpen.has(`ringsPar:${id}`) || ringOpen.has(`ring:${id}`);
+/** Each step: every gull's last step tested against the next ring of each course on show. */
+function ringsStep(dt: number): void {
+  if (!ringRuns.length) return;
+  ringOpen = openEvents(setup.quests, quests.quests);
+  for (const run of ringRuns) {
+    const id = run.def.id;
+    const resetAt = ringResetAt.get(id);
+    if (resetAt !== undefined && simTime >= resetAt) {
+      ringResetAt.delete(id);
+      run.reset();
+    }
+    if (!ringShown(id)) continue;
+    // a race is lost when the rival gets round first; a try starts again from the first ring
+    if (run.def.mode === 'race' && !run.finished && run.clock !== null && run.clock > (run.def.par ?? 30)) {
+      hud.toast(`${run.def.rival ?? 'The rival'} wins! Back to the first ring and try again.`, 2.4);
+      audio.play('whistle');
+      run.reset();
+      continue;
+    }
+    players.forEach((pl, i) => {
+      const s = pl.gull.state;
+      const prev = ringPrev.get(i);
+      if (!prev || isGuest()) return;
+      for (const e of run.step(prev, s, i === 0 ? dt : 0, tuning.rings.radius.value)) {
+        if (e.type === 'ring') {
+          audio.play('chime');
+          fx('stars', { x: s.x, y: s.y, z: s.z }, 0.5);
+          hud.toast(e.index + 1 < e.total ? `Ring ${e.index + 1} of ${e.total}` : 'Last ring!', 0.8);
+        } else {
+          const time = `${e.seconds.toFixed(1)} s`;
+          hud.toast(run.def.mode === 'free' ? 'Ring course done!' : e.beatPar ? `Done in ${time}! ${run.def.mode === 'race' ? `You beat ${run.def.rival ?? 'the rival'}.` : 'Under par!'}` : `Done in ${time}. Par is ${e.par} s: again from the first ring.`, 2.6);
+          fx('confetti', { x: s.x, y: s.y + 1, z: s.z }, 0.8);
+          ringResetAt.set(id, simTime + 2.5);
+        }
+        for (const ev of ringQuestEvents(e)) notes(quests.onEvent(ev));
+      }
+    });
+  }
+  players.forEach((pl, i) => ringPrev.set(i, { x: pl.gull.state.x, y: pl.gull.state.y, z: pl.gull.state.z }));
+}
 function setupPicnic(): void {
   if (guests) scene.remove(guests.group);
   if (flockView) scene.remove(flockView.group);
@@ -2174,6 +2231,7 @@ function applyLevelRules(): void {
   setupKalle();
   setupSenate();
   setupPicnic();
+  setupRings();
   setupSwitches();
   applyGates();
   setupEsplanadi();
@@ -3452,6 +3510,7 @@ startLoop({
     if (!isGuest()) stepKalleGame(dt);
     if (!isGuest()) stepSenate(dt);
     picnicStep();
+    ringsStep(dt);
     pigeonRaceStep(dt);
     if (!isGuest()) stepEsplanadi(dt);
     ambientStep(dt);
@@ -3482,6 +3541,7 @@ startLoop({
     streetLife?.render(simTime, gull.state);
     kalleView?.render(frameDt);
     guests?.update(frameDt);
+    ringView.update(frameDt, ringShown);
     defense?.render(simTime, frameDt);
     if (defense && heatMeter) heatMeter.update(defense.heat, defense.response, defense.hawkReady, defense.hawkActive);
     // quest spots, plus a marker on any item that was knocked out of the beak (so it can never be lost)

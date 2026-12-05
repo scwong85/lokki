@@ -623,6 +623,18 @@ export const tuning = {
     shaftLength: p(0.85, 0.3, 1, 0.05), // how far the shafts reach across the screen
     diveFocus: p(3, 1, 8, 0.5), // how much wider the sharp zone gets in a dive (so a dive is never blurry)
   },
+  // the ring course (M145): hoops to fly through in order
+  rings: {
+    radius: p(7, 2, 15, 0.5), // m: a generous hoop (each ring can set its own)
+  },
+  // the Gang (M146): the roost, the recruits and the havoc finale
+  gangRoost: {
+    flyIn: p(3, 1, 8, 0.5), // s a new recruit takes to fly in and land on the roost
+    havocSeconds: p(24, 10, 45, 1), // s the havoc finale lasts
+    moveRange: p(9, 3, 20, 0.5), // m round a recruit's target that its signature move reaches (scare, splat, snatch)
+    camHeight: p(26, 10, 60, 1), // m the havoc camera sits above the park
+    camDistance: p(34, 10, 80, 1), // m back from the action
+  },
   // the Market Guard (M111): sight, whistle and curiosity
   guard: {
     whistleRange: p(14, 4, 30, 1), // m: he sees a gull carrying loot this far off (and in line of sight) and blows the whistle
