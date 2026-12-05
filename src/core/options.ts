@@ -20,6 +20,8 @@ export interface Options {
   graphics: 'high' | 'low';
   /** Ink outline and soft look on top of high graphics. */
   inkLook: boolean;
+  /** The cozy look (M141): bloom, depth of field, sky grading, on top of high graphics. */
+  cozy: boolean;
   /** Sparkle on loose items: off, subtle or strong. */
   highlight: Highlight;
   /** How hints come: gradually (the default), all at once, or only when asked (J). */
@@ -52,6 +54,7 @@ export const defaultOptions = (): Options => ({
   tutorialDone: false,
   graphics: 'high',
   inkLook: true,
+  cozy: false,
   highlight: 'subtle',
   hints: 'ladder',
   hud: 'full',
@@ -89,6 +92,7 @@ export function sanitizeOptions(raw: unknown, base: Options = defaultOptions()):
   o.tutorialDone = r.tutorialDone === true;
   o.graphics = r.graphics === 'low' ? 'low' : 'high';
   o.inkLook = r.inkLook !== false;
+  o.cozy = r.cozy === true;
   o.hints = HINT_MODES.includes(r.hints as HintMode) ? (r.hints as HintMode) : 'ladder';
   o.highlight = HIGHLIGHTS.includes(r.highlight as Highlight) ? (r.highlight as Highlight) : 'subtle';
   o.touchHand = r.touchHand === 'left' ? 'left' : 'right';

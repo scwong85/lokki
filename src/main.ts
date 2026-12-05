@@ -153,6 +153,7 @@ const app = document.getElementById('app')!;
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
+const urlCozy = new URLSearchParams(location.search).get('look') === 'cozy' ? true : new URLSearchParams(location.search).get('look') === 'pastel' ? false : null;
 const post = new Post(renderer);
 post.resize();
 app.appendChild(renderer.domElement);
@@ -3601,7 +3602,10 @@ startLoop({
       rippleT = Math.hypot(s.vx, s.vz) > 0.4 ? 0.45 : 1.6; // paddling makes more rings than floating
       ripples.add(s.x, s.z, 0.8);
     }
-    if (postActive(graphics.level, options.inkLook)) post.render(scene, cam.camera);
+    const cozyOn = urlCozy ?? options.cozy;
+    if (postActive(graphics.level, options.inkLook, cozyOn)) {
+      post.render(scene, cam.camera, { ink: options.inkLook, cozy: cozyOn && graphics.level === 'high', focus: cam.camera.position.distanceTo(new THREE.Vector3(s.x, s.y, s.z)), grade: sky.current?.grade, diving: s.mode === 'dive', sun: sky.current ? { dir: sky.sunDir, color: sky.current.sunColor, size: sky.current.sunSize } : undefined });
+    }
     else {
       post.release();
       renderer.render(scene, cam.camera);

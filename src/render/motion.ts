@@ -61,6 +61,25 @@ export function bobBoats(mat: THREE.Material): void {
 }
 
 const lamps: THREE.InstancedMesh[] = [];
+const pools: THREE.InstancedMesh[] = [];
+
+let poolTex: THREE.Texture | null = null;
+/** A soft round gradient drawn once (no asset); null where there is no canvas (tests). */
+function poolTexture(): THREE.Texture | null {
+  if (poolTex || typeof document === 'undefined') return poolTex;
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  if (!g) return null;
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, 'rgba(255,255,255,1)');
+  grad.addColorStop(0.45, 'rgba(255,255,255,0.45)');
+  grad.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 64);
+  poolTex = new THREE.CanvasTexture(c);
+  return poolTex;
+}
 
 /** Warm glow orbs at the bulbs of the street lamps: invisible by day, bright at dusk and night (the sky's `windowGlow`). One call, only while lit. */
 export function lampGlowMesh(bulbs: readonly { x: number; y: number; z: number }[]): THREE.InstancedMesh | null {
@@ -77,6 +96,22 @@ export function lampGlowMesh(bulbs: readonly { x: number; y: number; z: number }
   mesh.visible = false;
   mesh.name = 'lamp-glow';
   lamps.push(mesh);
+  // a pool of warm light on the ground under each lamp (a child, so it shows and hides with the glow)
+  const tex = poolTexture();
+  if (tex) {
+    const pmat = new THREE.MeshBasicMaterial({ color: 0xffc46a, map: tex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const pool = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), pmat, bulbs.length);
+    const pm = new THREE.Matrix4();
+    bulbs.forEach((b, i) => {
+      pm.compose(new THREE.Vector3(b.x, 0.07, b.z), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1).multiplyScalar(tuning.motion.poolSize.value));
+      pool.setMatrixAt(i, pm);
+    });
+    pool.frustumCulled = false;
+    pool.renderOrder = 4;
+    pool.name = 'lamp-pools';
+    mesh.add(pool);
+    pools.push(pool);
+  }
   return mesh;
 }
 
@@ -102,6 +137,7 @@ export function tickMotion(time: number): void {
     mesh.visible = glow > 0.04;
     (mesh.material as THREE.MeshBasicMaterial).opacity = Math.min(0.85, glow * 0.85);
   }
+  for (const pool of pools) (pool.material as THREE.MeshBasicMaterial).opacity = Math.min(0.9, glow * m.poolStrength.value);
 }
 
 
