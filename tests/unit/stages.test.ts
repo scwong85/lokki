@@ -276,3 +276,15 @@ describe('Act 2 stage 2.5 The Key to the City (the end of Senaatintori)', () => 
     expect(skillById('pigeons')?.name).toBe('Pigeon Diplomacy');
   });
 });
+
+describe('unlock all (playtest switch)', () => {
+  it('opens every level, then closes them again', async () => {
+    const { setUnlockAll } = await import('../../src/gameplay/level');
+    const locked = LEVELS.filter((l) => l.requires);
+    expect(locked.length).toBeGreaterThan(0);
+    setUnlockAll(true);
+    expect(locked.every((l) => levelUnlocked(l, {}))).toBe(true);
+    setUnlockAll(false);
+    expect(locked.every((l) => !levelUnlocked(l, {}))).toBe(true);
+  });
+});

@@ -76,6 +76,12 @@ export function mergeRecord(prev: LevelRecord | undefined, stars: Stars, seconds
 }
 
 /** A level is open when it has no prerequisite, or the prerequisite has been cleared. */
-export const levelUnlocked = (def: LevelDef, records: Record<string, LevelRecord>): boolean => !def.requires || !!records[def.requires]?.stars[0];
+export const levelUnlocked = (def: LevelDef, records: Record<string, LevelRecord>): boolean => unlockAll || !def.requires || !!records[def.requires]?.stars[0];
+
+/** Playtest switch (Options > "Unlock every level", or ?unlock=1): every level is open, whatever has been cleared. */
+let unlockAll = false;
+export const setUnlockAll = (on: boolean): void => {
+  unlockAll = on;
+};
 
 export const starCount = (r: LevelRecord | undefined): number => (r ? r.stars.filter(Boolean).length : 0);

@@ -44,7 +44,7 @@ import type { LevelDef } from './data/levels/types';
 import { reactionPlays, reactionsFor } from './data/reactions';
 import { PlaytestLog, RATING_KEYS, recapOf } from './core/playtest';
 import { hitOnlyReachable, introducedAt, isUnlocked, parseGate, switchHitAllowed, switchMech, type Gate, type MechId } from './gameplay/mechanics';
-import { levelProgress, levelSetup, levelStars, levelUnlocked, mergeRecord, starCount } from './gameplay/level';
+import { levelProgress, levelSetup, levelStars, levelUnlocked, mergeRecord, setUnlockAll, starCount } from './gameplay/level';
 import { TOURIST_SPAWNS } from './data/npcs';
 import type { NpcEvent } from './gameplay/npc';
 import { Todo } from './ui/todo';
@@ -153,6 +153,7 @@ const app = document.getElementById('app')!;
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
+const urlUnlock = new URLSearchParams(location.search).get('unlock') === '1';
 const urlCozy = new URLSearchParams(location.search).get('look') === 'cozy' ? true : new URLSearchParams(location.search).get('look') === 'pastel' ? false : null;
 const post = new Post(renderer);
 post.resize();
@@ -420,6 +421,7 @@ const firstVisit = !optStore.has();
 const options = optStore.load();
 if (touch && firstVisit) options.graphics = 'low'; // phones start on the fast preset (switch in Options)
 applyOptions(options);
+setUnlockAll(urlUnlock || options.unlockAll);
 touchControls?.setHand(options.touchHand);
 graphics.apply(options.graphics);
 post.resize();
@@ -568,6 +570,7 @@ pad.onMenu = (a) => menuNav.handle(a);
 addEventListener('pointerdown', () => menuNav.clear());
 const optionsPanel = new OptionsPanel(document.body, options, (o) => {
   applyOptions(o);
+  setUnlockAll(urlUnlock || o.unlockAll);
   if (o.graphics !== graphics.level) {
     graphics.apply(o.graphics);
     post.resize();
