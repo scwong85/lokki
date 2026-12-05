@@ -1,6 +1,6 @@
 # The Gang: recruit gulls, then havoc (Act 3), and what makes each act different
 
-Status: **plan, nothing built.** Decisions from the user (2026-12-01): the recruit mechanic is a new **act** (Act 3, Esplanadi), not a mode; recruits **persist** (a roster that grows); the Senate Square crowd and timetable fix is **part of this plan**.
+Status: **Act 3 built** (M145 rings, M146 gang engine, M147 stages 3.1 to 3.5; the milestone numbers in section 5 were taken by Act 2 work, so they moved). The command wheel and the rest of section 4 are not built. Decisions from the user (2026-12-01): the recruit mechanic is a new **act** (Act 3, Esplanadi), not a mode; recruits **persist** (a roster that grows); the Senate Square crowd and timetable fix is **part of this plan**.
 
 ## 1. Each act is a different kind of game
 

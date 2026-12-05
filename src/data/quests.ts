@@ -28,6 +28,8 @@ export interface ObjectiveDef {
   count?: number;
   /** Only counts once this objective is done. */
   after?: string;
+  /** The Gang (M146): finishing this step grants the wish of this gang gull (`data/gulls`): it joins your gang for good. */
+  recruits?: string;
   /**
    * Remembered: if this event already happened before the step opened (the quest was still locked, or an earlier step was open), the step
    * completes the moment it opens and the chain moves on (M125: the Warden's lunch and sandwich).

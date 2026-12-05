@@ -44,7 +44,7 @@ import type { LevelDef } from './data/levels/types';
 import { reactionPlays, reactionsFor } from './data/reactions';
 import { PlaytestLog, RATING_KEYS, recapOf } from './core/playtest';
 import { hitOnlyReachable, introducedAt, isUnlocked, parseGate, switchHitAllowed, switchMech, type Gate, type MechId } from './gameplay/mechanics';
-import { levelProgress, levelSetup, levelStars, levelUnlocked, mergeRecord, starCount } from './gameplay/level';
+import { levelProgress, levelSetup, levelStars, levelUnlocked, mergeRecord, setUnlockAll, starCount } from './gameplay/level';
 import { TOURIST_SPAWNS } from './data/npcs';
 import type { NpcEvent } from './gameplay/npc';
 import { Todo } from './ui/todo';
@@ -81,7 +81,13 @@ import { Outro, outroCamera, planRun, yawFor } from './gameplay/outro';
 import { distanceGain } from './core/spatial';
 import { TapHold } from './gameplay/tapHold';
 import { comfort, followYawStep, FOLLOW_RATE, LookSmoother, smoothAxis, vignetteAmount } from './core/comfort';
-import { activeMarkers } from './gameplay/questMarkers';
+import { activeMarkers, openEvents } from './gameplay/questMarkers';
+import { RingRun, ringQuestEvents } from './gameplay/rings';
+import { RingView } from './render/rings';
+import { RoostView } from './world/roost';
+import { GangHavocRun, havocPlan, gangFlight, havocFocus, havocCentre } from './gameplay/gangHavoc';
+import { addRecruit, gangGull, membersAt } from './data/gulls';
+import { GANG_HORN } from './data/levels/gangKit';
 import type { Marker, QuestDef } from './data/quests';
 import { MarkerPool } from './render/markers';
 import { ladderSteps } from './gameplay/hintLadder';
@@ -104,7 +110,7 @@ import { courseRows } from './gameplay/collection';
 const flyover = new Flyover();
 /** Where the gull hangs while the flyover shows the way. */
 let flyoverHold: { x: number; y: number; z: number; mode: string; heading: number } | null = null;
-import { buildDecor, setRibbonCut, TABLE_TOP, HALL } from './render/decor';
+import { buildDecor, setRibbonCut, TABLE_TOP, HALL, ROOST } from './render/decor';
 import { poisFor } from './data/pois';
 import { strollerCount, strollerSpawns } from './gameplay/crowd';
 import { ChainDetector, IdleNudge, badgesEarned } from './gameplay/chainReaction';
@@ -153,6 +159,7 @@ const app = document.getElementById('app')!;
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
+const urlUnlock = new URLSearchParams(location.search).get('unlock') === '1';
 const urlCozy = new URLSearchParams(location.search).get('look') === 'cozy' ? true : new URLSearchParams(location.search).get('look') === 'pastel' ? false : null;
 const post = new Post(renderer);
 post.resize();
@@ -407,7 +414,7 @@ document.addEventListener('visibilitychange', () => {
     input.releaseVirtual();
   }
 });
-(window as unknown as { __lokki: unknown }).__lokki = { scene, gull, cam, world, interaction, npcs, quests, get defense() { return defense; }, get kalle() { return kalleView?.kalle ?? null; }, noise, heat, triggers, stats, notes, skills, abilities, runTimer, flock, music, musicDirector, store, players, PeerLink, startSession, get net() { return net; }, get level() { return level.id; }, get quiet() { return { clock: quietClock, left: quietLeft }; }, get sunbathers() { return sunbathers; }, get dogs() { return dogs.map((d) => d.dog); }, get sprinklers() { return sprinklers; }, get render() { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; }, get sky() { return sky; }, get polaroids() { return polaroids; }, get gate() { return gate; }, applyGates, get hidden() { return hiddenNow(gull.state); }, get playtest() { return playtest; }, strikePose: (k: string) => strikePose(players[0], k), photoPoses, get switches() { return level.switches ?? []; }, peckNow: () => { const sw = switchNear(gull.state); if (sw) peck(sw, players[0]); return !!sw; }, get tugProgress() { return interaction.tugProgress(0); }, get audio() { return audio; }, honkNow: () => honk(players[0]), cannonballAt: (x: number, z: number, impact: number) => cannonball(x, z, impact), ringBell, get outro() { return outro; }, finishLevelNow: () => checkLevelDone(), skies: SKIES, get havoc() { return havoc; }, get runLog() { return runLog; }, get emotes() { return emotes; }, get puffs() { return puffs; }, get passes() { return passes; }, get tangle() { return tangle; }, get tram() { return tram; }, get gang() { return gang; }, get rowTimes() { return rowTimes; }, tuning, get race() { return race; }, get raid() { return raid; }, get picnicGuests() { return guests; }, get timetable() { return timetable; }, get flyover() { return flyover; }, copyReport: () => buildReport(), get bell() { return { clock: bellClock, left: bellLeft }; }, loadLevel, snapshot: () => captureSnapshot(), saveData: () => save, restartLevel };
+(window as unknown as { __lokki: unknown }).__lokki = { scene, gull, cam, world, interaction, npcs, quests, get defense() { return defense; }, get kalle() { return kalleView?.kalle ?? null; }, noise, heat, triggers, stats, notes, skills, abilities, runTimer, flock, music, musicDirector, store, players, PeerLink, startSession, get net() { return net; }, get level() { return level.id; }, get quiet() { return { clock: quietClock, left: quietLeft }; }, get sunbathers() { return sunbathers; }, get dogs() { return dogs.map((d) => d.dog); }, get sprinklers() { return sprinklers; }, get render() { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; }, get sky() { return sky; }, get polaroids() { return polaroids; }, get gate() { return gate; }, applyGates, get hidden() { return hiddenNow(gull.state); }, get playtest() { return playtest; }, strikePose: (k: string) => strikePose(players[0], k), photoPoses, get switches() { return level.switches ?? []; }, peckNow: () => { const sw = switchNear(gull.state); if (sw) peck(sw, players[0]); return !!sw; }, get tugProgress() { return interaction.tugProgress(0); }, get audio() { return audio; }, honkNow: () => honk(players[0]), cannonballAt: (x: number, z: number, impact: number) => cannonball(x, z, impact), ringBell, get outro() { return outro; }, finishLevelNow: () => checkLevelDone(), skies: SKIES, get havoc() { return havoc; }, get runLog() { return runLog; }, get emotes() { return emotes; }, get puffs() { return puffs; }, get passes() { return passes; }, get tangle() { return tangle; }, get tram() { return tram; }, get gang() { return gang; }, get rowTimes() { return rowTimes; }, get rings() { return ringRuns; }, get roost() { return roost; }, get gangRun() { return gangRun; }, callGang, fire: (e: string) => notes(quests.onEvent(e)), tuning, get race() { return race; }, get raid() { return raid; }, get picnicGuests() { return guests; }, get timetable() { return timetable; }, get flyover() { return flyover; }, copyReport: () => buildReport(), get bell() { return { clock: bellClock, left: bellLeft }; }, loadLevel, snapshot: () => captureSnapshot(), saveData: () => save, restartLevel };
 const debug = new DebugPanel(document.body);
 debug.addButton('Reset saved progress', () => {
   store.clear();
@@ -420,6 +427,7 @@ const firstVisit = !optStore.has();
 const options = optStore.load();
 if (touch && firstVisit) options.graphics = 'low'; // phones start on the fast preset (switch in Options)
 applyOptions(options);
+setUnlockAll(urlUnlock || options.unlockAll);
 touchControls?.setHand(options.touchHand);
 graphics.apply(options.graphics);
 post.resize();
@@ -568,6 +576,7 @@ pad.onMenu = (a) => menuNav.handle(a);
 addEventListener('pointerdown', () => menuNav.clear());
 const optionsPanel = new OptionsPanel(document.body, options, (o) => {
   applyOptions(o);
+  setUnlockAll(urlUnlock || o.unlockAll);
   if (o.graphics !== graphics.level) {
     graphics.apply(o.graphics);
     post.resize();
@@ -1010,6 +1019,7 @@ function setupSwitches(): void {
   for (const d of level.decor ?? []) {
     if (d.kind === 'table' || d.kind === 'stall') solid(d.x, d.z, TABLE_TOP.hx, TABLE_TOP.hz, TABLE_TOP.y + TABLE_TOP.hy, 'perch');
     else if (d.kind === 'hall') solid(d.x, d.z, HALL.hx, HALL.hz, HALL.h, 'perch');
+    else if (d.kind === 'roost') solid(d.x, d.z, ROOST.r * 0.72, ROOST.r * 0.72, ROOST.h + 0.2, 'perch');
     else if (d.kind === 'kiosk') solid(d.x, d.z, 1.6, 0.6, 1.08, 'perch');
   }
   for (const sw of level.switches ?? []) if (sw.effect === 'dance' || sw.effect === 'alarm' || sw.effect === 'soak') solid(sw.x, sw.z, 0.55, 0.35, 1.5, 'perch');
@@ -1020,6 +1030,7 @@ function setupSwitches(): void {
     if (d.kind === 'ribbon') decorRibbons.push(view);
     if (d.kind === 'table' || d.kind === 'stall') decorBoxes.push(phys.addStaticBox(d.x, TABLE_TOP.y, d.z, TABLE_TOP.hx, TABLE_TOP.hy, TABLE_TOP.hz)); // (tables are not rotated in the levels that use them)
     if (d.kind === 'hall') decorBoxes.push(phys.addStaticBox(d.x, HALL.h / 2, d.z, HALL.hx, HALL.h / 2, HALL.hz)); // things put down on the roof stay there
+    if (d.kind === 'roost') decorBoxes.push(phys.addStaticBox(d.x, (ROOST.h + 0.2) / 2, d.z, ROOST.r * 0.72, (ROOST.h + 0.2) / 2, ROOST.r * 0.72)); // things brought to the roost stay on its roof
     if (d.kind === 'kiosk') decorBoxes.push(phys.addStaticBox(d.x, 0.54, d.z, 1.6, 0.54, 0.6)); // the goods on a kiosk counter stay on it
   }
   dominoes = [];
@@ -1138,6 +1149,7 @@ function peck(sw: NonNullable<LevelDef['switches']>[number], pl: Player): void {
   audio.play(sw.effect === 'dance' ? 'jukebox' : sw.effect === 'alarm' ? 'alarm' : sw.effect === 'yank' ? 'crash' : sw.effect === 'summon' ? 'tramBell' : sw.effect === 'disguise' ? 'pop' : sw.effect === 'domino' ? 'thud' : 'splash');
   fx('stars', { x: sw.x, y: 1.6, z: sw.z }, 0.8);
   notes(quests.onEvent(`pecked:${sw.id}`));
+  if (sw.id === GANG_HORN) callGang();
   if (npcs && sw.effect === 'dance') {
     const evs = npcs.danceNear(sw.x, sw.z, tuning.dance.range.value, tuning.dance.seconds.value);
     onNpcEvents(evs);
@@ -1451,6 +1463,195 @@ let flockView: PigeonView | null = null;
 const flockGang = { mode: 'guarding', def: { x: 0, z: 0, y: 0, ring: 2.2 } } as unknown as PigeonGang;
 /** Quest tags of the items delivered to the picnic, in order (the raid takes the last one). */
 const delivered: string[] = [];
+/** The ring courses of this level (M145): hoops to fly through in order. */
+const ringView = new RingView();
+scene.add(ringView.group);
+let ringRuns: RingRun[] = [];
+const ringPrev = new Map<number, { x: number; y: number; z: number }>();
+/** When a finished or lost run starts again. */
+const ringResetAt = new Map<string, number>();
+function setupRings(): void {
+  ringRuns = (level.rings ?? []).map((d) => new RingRun(d));
+  ringView.set(ringRuns);
+  ringPrev.clear();
+  ringResetAt.clear();
+}
+let ringOpen = new Set<string>();
+const ringShown = (id: string): boolean => !!ringRuns.find((r) => r.def.id === id)?.def.always || ringOpen.has(`rings:${id}`) || ringOpen.has(`ringsPar:${id}`) || ringOpen.has(`ring:${id}`);
+/** Each step: every gull's last step tested against the next ring of each course on show. */
+function ringsStep(dt: number): void {
+  if (!ringRuns.length) return;
+  ringOpen = openEvents(setup.quests, quests.quests);
+  for (const run of ringRuns) {
+    const id = run.def.id;
+    const resetAt = ringResetAt.get(id);
+    if (resetAt !== undefined && simTime >= resetAt) {
+      ringResetAt.delete(id);
+      run.reset();
+    }
+    if (!ringShown(id)) continue;
+    // a race is lost when the rival gets round first; a try starts again from the first ring
+    if (run.def.mode === 'race' && !run.finished && run.clock !== null && run.clock > (run.def.par ?? 30)) {
+      hud.toast(`${run.def.rival ?? 'The rival'} wins! Back to the first ring and try again.`, 2.4);
+      audio.play('whistle');
+      run.reset();
+      continue;
+    }
+    players.forEach((pl, i) => {
+      const s = pl.gull.state;
+      const prev = ringPrev.get(i);
+      if (!prev || isGuest()) return;
+      for (const e of run.step(prev, s, i === 0 ? dt : 0, tuning.rings.radius.value)) {
+        if (e.type === 'ring') {
+          audio.play('chime');
+          fx('stars', { x: s.x, y: s.y, z: s.z }, 0.5);
+          hud.toast(e.index + 1 < e.total ? `Ring ${e.index + 1} of ${e.total}` : 'Last ring!', 0.8);
+        } else {
+          const time = `${e.seconds.toFixed(1)} s`;
+          hud.toast(run.def.mode === 'free' ? 'Ring course done!' : e.beatPar ? `Done in ${time}! ${run.def.mode === 'race' ? `You beat ${run.def.rival ?? 'the rival'}.` : 'Under par!'}` : `Done in ${time}. Par is ${e.par} s: again from the first ring.`, 2.6);
+          fx('confetti', { x: s.x, y: s.y + 1, z: s.z }, 0.8);
+          ringResetAt.set(id, simTime + 2.5);
+        }
+        for (const ev of ringQuestEvents(e)) notes(quests.onEvent(ev));
+      }
+    });
+  }
+  players.forEach((pl, i) => ringPrev.set(i, { x: pl.gull.state.x, y: pl.gull.state.y, z: pl.gull.state.z }));
+}
+/** The Gang (M146, Act 3): the roost with this stage's candidates and the gang so far, and the havoc finale. */
+let roost: RoostView | null = null;
+let gangRun: GangHavocRun | null = null;
+let gangHold: { x: number; y: number; z: number } | null = null;
+const gangRoostSpot = (): { x: number; y: number; z: number } | null => (level.gang ? { x: level.gang.roost.x, y: ROOST.h + 0.2, z: level.gang.roost.z } : null);
+function setupGang(): void {
+  if (roost) scene.remove(roost.group);
+  roost = null;
+  gangRun = null;
+  gangHold = null;
+  const spot = gangRoostSpot();
+  if (!level.gang || !spot) return;
+  roost = new RoostView(spot);
+  roost.set(membersAt(save.recruits, level.gang.candidates, level.stage ?? 5, urlUnlock || options.unlockAll), level.gang.candidates);
+  scene.add(roost.group);
+}
+/** A wish granted: the gull joins the gang for good. */
+function recruit(id: string): void {
+  const g = gangGull(id);
+  if (!g || !roost) return;
+  if (!isGuest()) {
+    save = { ...save, recruits: addRecruit(save.recruits, id) };
+    persist();
+  }
+  roost.join(id);
+  hud.toast(`${g.name} joins the gang! (${roost.members.length} in the gang)${g.joins ? ` ${g.joins}` : ''}`, 3.2);
+  audio.play('win');
+  const sp = gangRoostSpot()!;
+  fx('hearts', { x: sp.x, y: sp.y + 1, z: sp.z }, 1);
+  notes(quests.onEvent(`recruit:${id}`));
+}
+/** The horn: the gang takes off if a to-do asks for the havoc and the gang is big enough. */
+function callGang(): void {
+  if (!level.gang || !roost || gangRun || isGuest()) return;
+  if (!openEvents(setup.quests, quests.quests).has('havocDone')) {
+    hud.toast('The gang is not ready yet: grant the wishes first.', 2);
+    return;
+  }
+  const members = roost.members;
+  const need = level.gang.minToCall ?? 1;
+  if (members.length < need) {
+    hud.toast(`Only ${members.length} in the gang: you need ${need}. Grant more wishes (earlier stages count too).`, 3);
+    return;
+  }
+  const seconds = tuning.gangRoost.havocSeconds.value;
+  gangRun = new GangHavocRun(havocPlan(members, level.gang.spots, seconds), seconds);
+  gangHold = { x: gull.state.x, y: gull.state.y, z: gull.state.z };
+  announce.show(level.gang.title ?? 'HAVOC!', `${members.length} gulls take off from the roost. Sit back and watch.`, 'alert');
+  audio.play('horn');
+  noise(level.gang.roost.x, level.gang.roost.z, 2);
+}
+/** A gang gull's signature move lands on its target: real effects, so people react as they would to you. */
+function gangMove(move: string, at: { x: number; z: number }, big = false): void {
+  const r = tuning.gangRoost.moveRange.value * (big ? 1.6 : 1);
+  const p = { x: at.x, y: 1.2, z: at.z };
+  switch (move) {
+    case 'snatch':
+    case 'hats':
+    case 'dash':
+      npcs?.scareNear(at.x, at.z, r, true); // they drop what they hold (picnics, hats, cones) and run
+      fx('crumbs', p, 1.2);
+      audio.play('screech');
+      break;
+    case 'roll':
+    case 'lure':
+      npcs?.scareNear(at.x, at.z, r, false);
+      fx('feathers', { ...p, y: 4 }, 1.2);
+      audio.play('gasp');
+      break;
+    case 'honk':
+      if (npcs) onNpcEvents(npcs.honk(at.x, at.z, r * 1.5));
+      noise(at.x, at.z, 3);
+      audio.play('honk');
+      break;
+    case 'bomb':
+      for (let i = 0; i < 6; i++) {
+        const a = i * 1.05;
+        interaction.decals.add({ x: at.x + Math.cos(a) * (1 + i * 0.6), y: 0.02, z: at.z + Math.sin(a) * (1 + i * 0.6) }, { x: 0, y: 1, z: 0 }, 0.6);
+      }
+      npcs?.soakRadius(at.x, at.z, r);
+      audio.play('splat');
+      break;
+    case 'stack':
+      npcs?.knockAt(at.x, at.z, r * 0.6, { x: 1, z: 0 });
+      fx('dust', p, 1.4);
+      audio.play('crash');
+      break;
+  }
+  fx('stars', { ...p, y: 2.5 }, big ? 1.6 : 1);
+  notes(quests.onEvent(`havoc:${move}`));
+}
+/** Each step of the havoc: fly the gang, fire the moves, and finish. */
+function gangStep(dt: number): void {
+  if (!gangRun || !roost || !level.gang) return;
+  if (gangHold) Object.assign(gull.state, { ...gangHold, vx: 0, vy: 0, vz: 0 }); // your gull watches from where it was
+  const { moves, finale } = gangRun.step(dt);
+  for (const b of moves) {
+    gangMove(b.move, b.target);
+    const g = gangGull(b.gull);
+    if (g) hud.toast(g.moveText + '!', 1.8);
+  }
+  if (finale) {
+    gangMove('bomb', havocCentre(gangRun.beats), true);
+    gangMove('snatch', havocCentre(gangRun.beats), true);
+    hud.toast('The whole gang at once!', 2);
+    fx('confetti', { ...havocCentre(gangRun.beats), y: 3 } as { x: number; y: number; z: number }, 1.5);
+  }
+  const spot = gangRoostSpot()!;
+  gangRun.beats.forEach((b, i) => {
+    const f = gangFlight(gangRun!.beats, i, gangRun!.t, spot, gangRun!.seconds);
+    roost!.fly(b.gull, { ...f.p, roll: f.roll });
+  });
+  if (gangRun.done) {
+    for (const b of gangRun.beats) roost.fly(b.gull, null);
+    gangRun = null;
+    gangHold = null;
+    announce.clear();
+    notes(quests.onEvent('havocDone'));
+  }
+}
+/** The havoc camera: high over the park, watching the gull whose move is next. */
+function gangCamera(frameDt: number): boolean {
+  if (!gangRun || !roost) return false;
+  const i = havocFocus(gangRun.beats, gangRun.t);
+  const spot = gangRoostSpot()!;
+  const f = gangFlight(gangRun.beats, i, gangRun.t, spot, gangRun.seconds);
+  const c = havocCentre(gangRun.beats);
+  const t = tuning.gangRoost;
+  const dx = c.x - spot.x, dz = c.z - spot.z, d = Math.hypot(dx, dz) || 1;
+  const a = Math.atan2(dz, dx) + Math.PI + Math.sin(gangRun.t * 0.15) * 0.6;
+  const pos = { x: c.x + Math.cos(a) * t.camDistance.value * Math.max(1, d / 40), y: t.camHeight.value, z: c.z + Math.sin(a) * t.camDistance.value * Math.max(1, d / 40) };
+  cam.cinematic(pos, f.p, 1 - Math.exp(-2.5 * frameDt));
+  return true;
+}
 function setupPicnic(): void {
   if (guests) scene.remove(guests.group);
   if (flockView) scene.remove(flockView.group);
@@ -2171,6 +2372,8 @@ function applyLevelRules(): void {
   setupKalle();
   setupSenate();
   setupPicnic();
+  setupRings();
+  setupGang();
   setupSwitches();
   applyGates();
   setupEsplanadi();
@@ -2606,6 +2809,8 @@ function notes(list: QuestNote[]): void {
       }
       const text = q.objectives.find((o) => o.id === n.objective)!.text;
       hud.toast(`✓ ${text}`, 1.6);
+      const rec = def.objectives.find((o) => o.id === n.objective)?.recruits;
+      if (rec) recruit(rec);
       const victim = def.objectives.find((o) => o.id === n.objective)?.victim;
       if (victim) punchlinePhoto(victim, def.objectives.find((o) => o.id === n.objective)?.outcome ?? text);
       else polaroids.request(text);
@@ -3449,6 +3654,8 @@ startLoop({
     if (!isGuest()) stepKalleGame(dt);
     if (!isGuest()) stepSenate(dt);
     picnicStep();
+    ringsStep(dt);
+    gangStep(dt);
     pigeonRaceStep(dt);
     if (!isGuest()) stepEsplanadi(dt);
     ambientStep(dt);
@@ -3479,6 +3686,8 @@ startLoop({
     streetLife?.render(simTime, gull.state);
     kalleView?.render(frameDt);
     guests?.update(frameDt);
+    ringView.update(frameDt, ringShown);
+    roost?.update(frameDt);
     defense?.render(simTime, frameDt);
     if (defense && heatMeter) heatMeter.update(defense.heat, defense.response, defense.hawkReady, defense.hawkActive);
     // quest spots, plus a marker on any item that was knocked out of the beak (so it can never be lost)
@@ -3564,7 +3773,9 @@ startLoop({
     touchControls?.update(interaction.grabPrompt(s), !!interaction.carried, { V: skills.has('mimic'), G: skills.has('flock'), B: skills.has('disguise') }, (code) => abilities.fraction(code === 'KeyV' ? 'mimic' : code === 'KeyG' ? 'flock' : 'disguise'), players.length > 1 || setup.quests.some((q) => q.chain), { poop: !mech('poop'), toss: !mech('toss'), taunt: !mech('taunt') });
     hud.setInteraction(blocked ? 'Umbrella blocks it! Distract the Warden with a noise first (drop or throw a bottle)' : (!interaction.carried && switchNear(s) ? `E: ${({ yank: 'yank', summon: 'ring', domino: 'push', disguise: 'wear' } as Record<string, string>)[switchNear(s)!.effect] ?? 'peck'} the ${switchNear(s)!.label}` : '') || interaction.grabPrompt(s), poopReady);
     const fly = flyover.shot();
-    if (fly) {
+    if (gangCamera(frameDt)) {
+      // the havoc finale has the camera (M146)
+    } else if (fly) {
       cam.cinematic(fly.pos, fly.look, 1 - Math.exp(-3 * frameDt));
     } else if (outro.active && outro.plan) {
       outroClock += frameDt;

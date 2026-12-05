@@ -29,3 +29,22 @@ export function activeMarkers(defs: readonly QuestDef[], quests: readonly QuestS
   }
   return out;
 }
+
+/** The events of every objective that can be worked on now (active quest, not done, its step reached, its course open). Ring courses show only while one of these asks for them. */
+export function openEvents(defs: readonly QuestDef[], quests: readonly QuestState[]): Set<string> {
+  const out = new Set<string>();
+  for (const q of quests) {
+    if (q.status !== 'active') continue;
+    const d = defs.find((x) => x.id === q.id);
+    if (!d) continue;
+    q.objectives.forEach((o, i) => {
+      if (o.done) return;
+      const od = d.objectives[i];
+      if (od.after && !q.objectives.find((x) => x.id === od.after)?.done) return;
+      if (rowLocked(d, q, i)) return;
+      if (od.event) out.add(od.event);
+      for (const e of od.events ?? []) out.add(e);
+    });
+  }
+  return out;
+}
