@@ -49,6 +49,11 @@ export interface LevelDef {
   hides?: { x: number; z: number; r: number }[];
   /** Ring courses (M145): hoops to fly through in order; each shows while a to-do asks for it (`ring:`, `rings:`, `ringsPar:<id>`). */
   rings?: import('../../gameplay/rings').RingCourseDef[];
+  /**
+   * The Gang (M146, Act 3): the roost where recruits sit, this stage's candidates (their wishes are rows with `recruits`), and the havoc finale:
+   * peck the horn on the roost (or `autoAt` recruits) and the gang flies its signature moves over `spots`. `minToCall`: recruits needed.
+   */
+  gang?: { roost: { x: number; z: number }; candidates: string[]; spots: { x: number; z: number }[]; minToCall?: number; title?: string };
   /** Havoc Hour: a timed chaos run with chain scoring instead of to-dos. */
   havoc?: { seconds: number };
   /** Campaign position: act 1 to 4 and stage 1 to 5 (levels without one are the Playground). */

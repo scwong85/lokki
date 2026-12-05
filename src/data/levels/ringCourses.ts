@@ -79,4 +79,5 @@ export const RING_LAB: LevelDef = {
   triggers: [],
   tourists: [],
   defense: false,
+  parTime: 300,
 };

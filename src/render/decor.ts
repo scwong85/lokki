@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 /** Scenery that makes a puzzle readable at a glance: a buffet table, a picnic blanket with a basket. Plain meshes (and a solid top for the table). */
-export type DecorKind = 'table' | 'blanket' | 'kiosk' | 'ribbon' | 'muster' | 'hall' | 'stall' | 'float' | 'awning';
+export type DecorKind = 'table' | 'blanket' | 'kiosk' | 'ribbon' | 'muster' | 'hall' | 'stall' | 'float' | 'awning' | 'roost';
 export interface DecorDef {
   kind: DecorKind;
   x: number;
@@ -33,6 +33,9 @@ export const TABLE_TOP = { hx: 2.1, hy: 0.05, hz: 0.7, y: 0.85 };
 
 /** The little market hall (M107): a solid brick pavilion whose flat roof is a perch, a landing slab, and a place for a picnic. Half extents and roof height. */
 export const HALL = { hx: 6, hz: 3.5, h: 4.2 };
+
+/** The gang's roost (M146): a round bandstand in the park whose flat-topped roof is where the gang sits. Radius and roof height. */
+export const ROOST = { r: 4.6, h: 5.4 };
 
 function textSign(text: string, w: number, h: number, bg: string, fg: string): THREE.MeshBasicMaterial {
   const c = document.createElement('canvas');
@@ -132,6 +135,30 @@ export function buildDecor(d: DecorDef): THREE.Group {
       bun.position.set(x, TABLE_TOP.y + 0.15, 0.25);
       g.add(plate, bun);
     }
+  } else if (d.kind === 'roost') {
+    // eight white posts, a pale green roof with a flat top (the perch), a wooden floor and a striped pennant on top
+    const { r, h } = ROOST;
+    const floor = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.2, 0.6, 16), m(0xb08a66));
+    floor.position.y = 0.3;
+    g.add(floor);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, h - 1.2, 8), m(0xfdf8ee));
+      post.position.set(Math.cos(a) * (r - 0.4), 0.6 + (h - 1.2) / 2, Math.sin(a) * (r - 0.4));
+      g.add(post);
+    }
+    const eave = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.5, r + 0.5, 0.35, 16), m(0xfdf8ee));
+    eave.position.y = h - 0.55;
+    const roof = new THREE.Mesh(new THREE.CylinderGeometry(r - 0.4, r + 0.5, 0.55, 16), m(0x9fd6b4));
+    roof.position.y = h - 0.1;
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(r - 0.4, r - 0.4, 0.06, 16), m(0xc8ecd4));
+    top.position.y = h + 0.17;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.4, 6), m(0xffffff));
+    pole.position.y = h + 1.4;
+    const pennant = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.1, 3), m(0xf28fb0));
+    pennant.rotation.z = -Math.PI / 2;
+    pennant.position.set(0.55, h + 2.3, 0);
+    g.add(eave, roof, top, pole, pennant);
   } else if (d.kind === 'kiosk') {
     // a little ice-cream kiosk: counter, striped awning, a sign
     const counter = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.0, 1.2), m(0xfff1d6));
