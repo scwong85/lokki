@@ -276,9 +276,9 @@ export const REVENGE_AND_NESTS = stage(3, 3, {
 });
 
 // ---------------------------------------------------------------- 3.4 Shy and Fast
-const PARK_GUARD = at(-214, -60);
-/** Where Silja wants the guard led: well away from the roost, by the east lawns. */
-const AWAY = { minX: -178, maxX: -152, minZ: -78, maxZ: -52 };
+const PARK_GUARD = at(-229, -60);
+/** Where Silja wants the guard led: away from the roost, out on the west lawns (west, so the poet's statue is not in the way). */
+const AWAY = { minX: -266, maxX: -246, minZ: -78, maxZ: -52 };
 
 export const RACE_QUEST: QuestDef = {
   id: 'picnic',
@@ -301,11 +301,11 @@ export const RACE_QUEST: QuestDef = {
       markers: [{ ...PARK_GUARD, r: 4, label: 'Guard' }],
       recap: 'You wound up the park guard',
     }), event: 'poopNpc:parkguard' },
-    { ...row('lead', 'A quiet roost', 'Shy Silja', at(-165, -65), 'the east lawns, far from the roost', 1, 'siljaLead', {
-      text: 'Lead the furious guard away to the east lawns (hold T to taunt)',
+    { ...row('lead', 'A quiet roost', 'Shy Silja', at(-256, -65), 'the west lawns, away from the roost', 1, 'siljaLead', {
+      text: 'Lead the furious guard away to the west lawns (hold T to taunt)',
       outcome: 'Lead the guard away from the roost.',
-      hint: 'Angry people follow a taunting gull. Hold T, walk or hop east along the path, and keep him on your tail.',
-      markers: [{ x: -165, z: -65, r: 9, label: 'East lawns' }],
+      hint: 'Angry people follow a taunting gull. Hold T, walk or hop west along the path, and keep him on your tail.',
+      markers: [{ x: -256, z: -65, r: 9, label: 'West lawns' }],
       recap: 'and Silja dared to land',
     }), event: 'guardAway', after: 'wind', recruits: 'silja' },
     { ...row('warmup', 'A warm-up', 'Racer Rauno', at(DIP_AND_CLIMB.rings[0].x, DIP_AND_CLIMB.rings[0].z), 'rings at the west end', 2, 'raunoWarm', {

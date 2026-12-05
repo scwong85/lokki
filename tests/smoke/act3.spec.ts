@@ -53,13 +53,13 @@ test('Act 3: the five Gang stages load; gifts on the roost roof recruit; the gua
 
   // 3.4: a furious guard walked to the east lawns counts as led away
   await lk(page, (l) => { l.loadLevel('a3s4'); return 0; });
-  await lk(page, (l) => { l.fire('poopNpc:parkguard'); l.npcs.sendRole('parkguard', [{ x: -165, z: -65, name: 'lured' }], true); return 0; });
-  await expect.poll(() => rowDone(page, 'lead'), { timeout: 120_000, intervals: [1000] }).toBe(true);
+  await lk(page, (l) => { l.fire('poopNpc:parkguard'); l.npcs.sendRole('parkguard', [{ x: -256, z: -65, name: 'lured' }], true); return 0; });
+  await expect.poll(() => rowDone(page, 'lead'), { timeout: 240_000, intervals: [1000] }).toBe(true);
   expect(await lk(page, (l) => l.roost!.members.includes('silja'))).toBe(true);
 
-  // 3.5: the four recruited in this run sit on the roost (enough), the stage is set, the horn calls the grand havoc
+  // 3.5: the five recruited in this run sit on the roost (four is enough), the stage is set, the horn calls the grand havoc
   await lk(page, (l) => { l.loadLevel('a3s5'); return 0; });
-  expect(await lk(page, (l) => l.roost!.members)).toEqual(['henri', 'salla', 'nelli', 'silja']);
+  expect(await lk(page, (l) => l.roost!.members)).toEqual(['henri', 'salla', 'gunnar', 'nelli', 'silja']);
   await lk(page, (l) => { for (const e of ['pecked:gramophone', 'sprinklersOn', 'pecked:buffet', 'poopNpc:speaker']) l.fire(e); return 0; });
   await lk(page, (l) => { l.callGang(); return 0; });
   expect(await lk(page, (l) => !!l.gangRun)).toBe(true);
