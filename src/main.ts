@@ -1543,7 +1543,7 @@ function recruit(id: string): void {
     persist();
   }
   roost.join(id);
-  hud.toast(`${g.name} joins the gang! (${roost.members.length} in the gang)`, 2.6);
+  hud.toast(`${g.name} joins the gang! (${roost.members.length} in the gang)${g.joins ? ` ${g.joins}` : ''}`, 3.2);
   audio.play('win');
   const sp = gangRoostSpot()!;
   fx('hearts', { x: sp.x, y: sp.y + 1, z: sp.z }, 1);

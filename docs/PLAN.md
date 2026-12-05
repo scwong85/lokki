@@ -253,6 +253,9 @@ Each milestone ends with: a playable hosted/local build, a `docs/milestones/Mx.m
 - [ ] M118 Playtest fixes: Bottle Service, courses that open early, a softer 1.3 (built on `m118-playtest-fixes`, merged)
 - [ ] M115 to M117 Act 1 on the new formula: 1.3 Market Day Heist, 1.4 One Bad Afternoon, 1.5 The Warden, old chains moved across the map (built on `m115-act1-v2`)
 - [ ] M114 Stage 1.1 First Light, version two: Breakfast on the Roof, four rows in two courses (built on `m114-first-light-v2`)
+- [ ] M147 Act 3 Esplanadi, The Gang: stages 3.1 to 3.5 (built on `m147-act3-stages`)
+- [ ] M146 The Gang engine: roster, roost, wishes, gang horn, havoc finale; Gang Lab (built on `m146-gang-engine`)
+- [ ] M145 Ring courses: free, timed, race; Ring Lab (built on `m145-rings`)
 - [ ] M144 Unlock every level and stage: a playtest option (built on `m144-unlock-all`)
 - [ ] M142 Cozy glow part 2: light shafts, lamp pools, wider focus in a dive (built on `m142-shafts-pools`)
 - [ ] M141 Cozy glow look: bloom, depth of field, tilt-shift, per-sky grading, opt-in in Options (built on `m141-cozy-glow`)
@@ -566,6 +569,15 @@ Light shafts from the sun in the cozy look, warm light pools under street lamps 
 
 ### M144 — Unlock every level (S)
 Options checkbox and `?unlock=1` open every level and stage for playtesting; the save is untouched. Details: `docs/milestones/M144.md`.
+
+### M145 — Ring courses (S)
+Fly through hoops in order: free, timed (par) and a race against Racer Rauno; a course shows while a to-do asks for it. Ring Lab in the Playground. Details: `docs/milestones/M145.md`. Plan: `docs/design/recruit-gang.md` section 3.3.
+
+### M146 — The Gang engine (M)
+Eight gang gulls with wishes and signature moves, a roster kept in the save, the Roost bandstand, wishes as to-do steps, the gang horn and a scripted havoc finale over the live park. Gang Lab in the Playground. Details: `docs/milestones/M146.md`.
+
+### M147 — Act 3, Esplanadi: The Gang (L)
+Stages 3.1 The Roost, 3.2 Shiny Things, 3.3 Revenge and Nests, 3.4 Shy and Fast, 3.5 Midsummer in Espa (the grand havoc). Details: `docs/milestones/M147.md`.
 
 ### After M63 (backlog)
  Tablecloth yank, prank button, hide and BOO and the rest of the slate (`docs/design/mischief-mechanics.md`), then convert the stall-chain levels to the new toys.
