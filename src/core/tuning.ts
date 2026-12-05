@@ -364,6 +364,8 @@ export const tuning = {
     swaySpeed: p(1.6, 0.3, 4, 0.05),
     boatBob: p(1, 0, 3, 0.05), // how much moored boats bob and roll (0 = still)
     lampGlow: p(1, 0, 1.5, 0.05), // brightness of the street lamps at dusk and night
+    poolStrength: p(0.7, 0, 1.5, 0.05), // the pool of light on the ground under each lamp (dusk and night)
+    poolSize: p(8, 3, 16, 0.5), // m across (read when a level is built)
     cloudShadow: p(0.13, 0, 0.4, 0.01), // how dark the drifting cloud shadows are on ground and roofs (0 = none)
     cloudScale: p(0.0034, 0.001, 0.01, 0.0002), // 1 / size in metres of the cloud patches
     cloudSpeed: p(0.9, 0, 4, 0.1), // metres per second the shadows drift
@@ -617,6 +619,9 @@ export const tuning = {
     dofBlur: p(2.4, 0, 8, 0.2), // largest blur radius in pixels (0 = no depth of field)
     dofRange: p(40, 5, 120, 1), // m around the focus that stay sharp
     tilt: p(0.7, 0, 3, 0.1), // tilt-shift band blur
+    shafts: p(0.45, 0, 1.5, 0.05), // light shafts from the sun (when it is in view)
+    shaftLength: p(0.85, 0.3, 1, 0.05), // how far the shafts reach across the screen
+    diveFocus: p(3, 1, 8, 0.5), // how much wider the sharp zone gets in a dive (so a dive is never blurry)
   },
   // the Market Guard (M111): sight, whistle and curiosity
   guard: {

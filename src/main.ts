@@ -3604,7 +3604,7 @@ startLoop({
     }
     const cozyOn = urlCozy ?? options.cozy;
     if (postActive(graphics.level, options.inkLook, cozyOn)) {
-      post.render(scene, cam.camera, { ink: options.inkLook, cozy: cozyOn && graphics.level === 'high', focus: cam.camera.position.distanceTo(new THREE.Vector3(s.x, s.y, s.z)), grade: sky.current?.grade });
+      post.render(scene, cam.camera, { ink: options.inkLook, cozy: cozyOn && graphics.level === 'high', focus: cam.camera.position.distanceTo(new THREE.Vector3(s.x, s.y, s.z)), grade: sky.current?.grade, diving: s.mode === 'dive', sun: sky.current ? { dir: sky.sunDir, color: sky.current.sunColor, size: sky.current.sunSize } : undefined });
     }
     else {
       post.release();

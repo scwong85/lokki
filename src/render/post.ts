@@ -32,6 +32,10 @@ uniform vec3 gradeShadow;
 uniform vec3 gradeHigh;
 uniform float gradeSat;
 uniform float gradeAmt;
+uniform vec2 sunUv;
+uniform float shaftAmt;
+uniform float shaftLen;
+uniform vec3 sunCol;
 varying vec2 vUv;
 
 float lin(vec2 uv) {
@@ -81,6 +85,22 @@ void main() {
     float fade = 1.0 - smoothstep(250.0, 700.0, d); // no lines on the far haze
     float e = smoothstep(threshold, threshold * 2.5, edge) * outline * fade;
     c = mix(c, ink * c * 1.4, e);
+  }
+  if (cozy > 0.5 && shaftAmt > 0.001) {
+    // light shafts: march from this pixel towards the sun, gathering bright sky (buildings in the way block it)
+    vec2 delta = (sunUv - uv) * shaftLen / 14.0;
+    vec2 sp = uv;
+    float acc = 0.0;
+    float wgt = 1.0;
+    for (int i = 0; i < 14; i++) {
+      sp += delta;
+      vec2 cl = clamp(sp, vec2(0.001), vec2(0.999));
+      float sky = step(0.9995, texture2D(tDepth, cl).x);
+      acc += sky * smoothstep(0.55, 0.95, dot(texture2D(tColor, cl).rgb, vec3(0.299, 0.587, 0.114))) * wgt;
+      wgt *= 0.93;
+    }
+    float toSun = 1.0 - smoothstep(0.2, 1.1, length((uv - sunUv) * vec2(1.6, 1.0)));
+    c += sunCol * acc / 14.0 * shaftAmt * (0.35 + 0.65 * toSun);
   }
   if (cozy > 0.5) {
     c += texture2D(tBloom, vUv).rgb * bloomAmt;
@@ -176,6 +196,10 @@ export class Post {
         gradeHigh: { value: new THREE.Color(0xffffff) },
         gradeSat: { value: 1 },
         gradeAmt: { value: 1 },
+        sunUv: { value: new THREE.Vector2(0.5, 0.5) },
+        shaftAmt: { value: 0 },
+        shaftLen: { value: 0.85 },
+        sunCol: { value: new THREE.Color(0xfff2cc) },
       },
     });
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat);
@@ -196,7 +220,7 @@ export class Post {
    * `ink`: the ink outline; `cozy`: bloom, depth of field, tilt-shift and the sky grade (`focus` = distance to the gull,
    * `grade` = the sky's tints). Either one turns the post pass on.
    */
-  render(scene: THREE.Scene, camera: THREE.PerspectiveCamera, opts: { ink?: boolean; cozy?: boolean; focus?: number; grade?: { shadow: number; high: number; sat: number } } = {}): void {
+  render(scene: THREE.Scene, camera: THREE.PerspectiveCamera, opts: { ink?: boolean; cozy?: boolean; focus?: number; grade?: { shadow: number; high: number; sat: number }; diving?: boolean; sun?: { dir: THREE.Vector3; color: number; size: number } } = {}): void {
     const ink = opts.ink ?? true;
     const cozy = !!opts.cozy;
     const r = this.renderer;
@@ -215,13 +239,27 @@ export class Post {
     if (cozy) {
       u.bloomAmt.value = c.bloom.value;
       u.focus.value = Math.max(2, opts.focus ?? 20);
-      u.dofRange.value = c.dofRange.value;
+      u.dofRange.value = c.dofRange.value * (opts.diving ? c.diveFocus.value : 1);
       u.dofBlur.value = c.dofBlur.value;
       u.gradeAmt.value = c.grade.value;
       const g = opts.grade;
       (u.gradeShadow.value as THREE.Color).setHex(g?.shadow ?? 0xffffff);
       (u.gradeHigh.value as THREE.Color).setHex(g?.high ?? 0xffffff);
       u.gradeSat.value = g?.sat ?? 1;
+      // where the sun is on the screen, and how much of it can be seen
+      u.shaftAmt.value = 0;
+      if (opts.sun && c.shafts.value > 0.001) {
+        const v = new THREE.Vector3().copy(camera.position).addScaledVector(opts.sun.dir, 800);
+        v.project(camera);
+        const facing = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion).dot(opts.sun.dir);
+        if (facing > 0.05) {
+          const edge = 1 - Math.min(1, Math.max(0, (Math.max(Math.abs(v.x), Math.abs(v.y)) - 1) / 0.6)); // fades out past the screen edge
+          u.sunUv.value.set(v.x * 0.5 + 0.5, v.y * 0.5 + 0.5);
+          u.shaftAmt.value = c.shafts.value * edge * Math.min(1, opts.sun.size) * Math.min(1, facing * 2);
+          u.shaftLen.value = c.shaftLength.value;
+          (u.sunCol.value as THREE.Color).setHex(opts.sun.color);
+        }
+      }
     }
     r.info.autoReset = false;
     r.info.reset();

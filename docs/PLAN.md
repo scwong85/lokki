@@ -253,6 +253,7 @@ Each milestone ends with: a playable hosted/local build, a `docs/milestones/Mx.m
 - [ ] M118 Playtest fixes: Bottle Service, courses that open early, a softer 1.3 (built on `m118-playtest-fixes`, merged)
 - [ ] M115 to M117 Act 1 on the new formula: 1.3 Market Day Heist, 1.4 One Bad Afternoon, 1.5 The Warden, old chains moved across the map (built on `m115-act1-v2`)
 - [ ] M114 Stage 1.1 First Light, version two: Breakfast on the Roof, four rows in two courses (built on `m114-first-light-v2`)
+- [ ] M142 Cozy glow part 2: light shafts, lamp pools, wider focus in a dive (built on `m142-shafts-pools`)
 - [ ] M141 Cozy glow look: bloom, depth of field, tilt-shift, per-sky grading, opt-in in Options (built on `m141-cozy-glow`)
 - [ ] M138 Plan: pixel look and HD-2D-lite, M139 to M142 (`docs/design/pixel-look.md`; built on `m138-pixel-look-plan`)
 - [ ] M137 Act 2 playtest fixes: stuck walkers, the granny drops her bun, tugs count under the bell (built on `m137-act2-fixes`)
@@ -558,6 +559,9 @@ Docs only. Option 1, a low-resolution nearest-neighbour pixel look with posteris
 
 ### M141 — Cozy glow look (M)
 Opt-in look on high graphics: bloom on lamps, windows and sun, depth of field that follows the gull, tilt-shift, per-sky colour grading. Details: `docs/milestones/M141.md`. Next: M142 light shafts and lamp pools.
+
+### M142 — Cozy glow, part 2 (S)
+Light shafts from the sun in the cozy look, warm light pools under street lamps at dusk and night, a wider sharp zone in a dive. Details: `docs/milestones/M142.md`.
 
 ### After M63 (backlog)
  Tablecloth yank, prank button, hide and BOO and the rest of the slate (`docs/design/mischief-mechanics.md`), then convert the stall-chain levels to the new toys.
