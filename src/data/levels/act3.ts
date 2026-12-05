@@ -346,7 +346,7 @@ export const SHY_AND_FAST = stage(3, 4, {
   ],
   tourists: [],
   extraTourists: [
-    { ...PARK_GUARD, heading: 1.2, role: 'parkguard', name: 'Park guard', post: true, hat: 'cap', hatColor: 0x2a3550, color: 0x2a3550 },
+    { ...PARK_GUARD, heading: 1.2, role: 'parkguard', name: 'Park guard', post: true, follows: true, hat: 'cap', hatColor: 0x2a3550, color: 0x2a3550 },
     ...PARK,
   ],
   defense: false,

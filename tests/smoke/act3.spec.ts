@@ -7,7 +7,7 @@ type Lk = {
   roost: { members: string[] } | null;
   gangRun: { t: number } | null;
   interaction: { props: { spawn(sp: { type: string; x: number; y: number; z: number; tag?: string }): unknown } };
-  npcs: { sendRole(role: string, goals: { x: number; z: number; name: string }[], stay?: boolean): void };
+  npcs: { npcs: { role: string; x: number }[]; sendRole(role: string, goals: { x: number; z: number; name: string }[], stay?: boolean): void };
   callGang(): void;
   fire(e: string): void;
   loadLevel(id: string): void;
@@ -51,10 +51,21 @@ test('Act 3: the five Gang stages load; gifts on the roost roof recruit; the gua
   await onRoof(page, [{ type: 'tablecloth', tag: 'nest' }, { type: 'bun', tag: 'nest' }]);
   await expect.poll(() => lk(page, (l) => l.roost!.members.includes('nelli')), { timeout: 60_000 }).toBe(true);
 
-  // 3.4: a furious guard walked to the east lawns counts as led away
+  // 3.4: a furious guard follows a really taunting gull (T held) to the west lawns
   await lk(page, (l) => { l.loadLevel('a3s4'); return 0; });
-  await lk(page, (l) => { l.fire('poopNpc:parkguard'); l.npcs.sendRole('parkguard', [{ x: -256, z: -65, name: 'lured' }], true); return 0; });
-  await expect.poll(() => rowDone(page, 'lead'), { timeout: 240_000, intervals: [1000] }).toBe(true);
+  await lk(page, (l) => { l.fire('poopNpc:parkguard'); return 0; });
+  // a real taunt: hold T with the gull on the west lawns; the furious guard has to follow it there
+  await page.keyboard.down('KeyT');
+  await expect.poll(async () => {
+    // the gull stays a few metres ahead of him and walks west while the taunt is held
+    await lk(page, (l) => {
+      const g = l.npcs.npcs.find((n) => n.role === 'parkguard')!;
+      Object.assign(l.gull.state, { x: Math.max(-258, g.x - 6), y: 0.4, z: -65, vx: 0, vy: 0, vz: 0, mode: 'ground' });
+      return 0;
+    });
+    return rowDone(page, 'lead');
+  }, { timeout: 280_000, intervals: [300] }).toBe(true);
+  await page.keyboard.up('KeyT');
   expect(await lk(page, (l) => l.roost!.members.includes('silja'))).toBe(true);
 
   // 3.5: the five recruited in this run sit on the roost (four is enough), the stage is set, the horn calls the grand havoc

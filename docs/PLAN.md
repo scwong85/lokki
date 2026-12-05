@@ -253,6 +253,7 @@ Each milestone ends with: a playable hosted/local build, a `docs/milestones/Mx.m
 - [ ] M118 Playtest fixes: Bottle Service, courses that open early, a softer 1.3 (built on `m118-playtest-fixes`, merged)
 - [ ] M115 to M117 Act 1 on the new formula: 1.3 Market Day Heist, 1.4 One Bad Afternoon, 1.5 The Warden, old chains moved across the map (built on `m115-act1-v2`)
 - [ ] M114 Stage 1.1 First Light, version two: Breakfast on the Roof, four rows in two courses (built on `m114-first-light-v2`)
+- [ ] M148 Stage 3.4: the park guard follows a taunt (built on `m148-taunt-guard`)
 - [ ] M147 Act 3 Esplanadi, The Gang: stages 3.1 to 3.5 (built on `m147-act3-stages`)
 - [ ] M146 The Gang engine: roster, roost, wishes, gang horn, havoc finale; Gang Lab (built on `m146-gang-engine`)
 - [ ] M145 Ring courses: free, timed, race; Ring Lab (built on `m145-rings`)
